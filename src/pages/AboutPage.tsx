@@ -2,7 +2,7 @@
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import {useNavigate} from "react-router";
-import './AboutPage.scss'; // New SCSS import
+import './AboutPage.scss';
 
 export function AboutPage() {
     const navigate = useNavigate();

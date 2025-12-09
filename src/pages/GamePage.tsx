@@ -41,7 +41,7 @@ export function GamePage({
     const [showWinner, setShowWinner] = useState(false);
     const userColor = 'black'; // Demo: user always plays black
 
-    // Calculate valid moves (Game Logic - Stays in GamePage)
+    // Calculate valid moves
     const getValidMoves = (board: CellValue[][], player: 'black' | 'white'): [number, number][] => {
         const validMoves: [number, number][] = [];
         const directions = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];

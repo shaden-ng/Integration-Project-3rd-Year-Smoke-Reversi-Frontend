@@ -1,16 +1,10 @@
-/* =========================================================
-   reversi-board.scss
-   Custom styles for the Reversi Game components
-========================================================= */
-
-// Define constants for easy size adjustments
 $board-size: 8;
 $cell-base-size: 64px;
 $disc-base-size: 85%;
 
 .reversi-game-page-wrapper {
   width: 100%;
-  max-width: 44rem; /* Equivalent to max-w-4xl */
+  max-width: 44rem;
   margin: 0 auto;
 }
 

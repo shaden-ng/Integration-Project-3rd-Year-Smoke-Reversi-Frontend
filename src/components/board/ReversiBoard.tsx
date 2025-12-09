@@ -21,7 +21,6 @@ export function ReversiBoard({ board, validMoves, currentPlayer, userColor, onCe
                     const isMoveValid = isValidMove(r, c);
 
                     let cellClasses = "reversi-cell";
-                    // Apply conditional class for highlight
                     if (isMoveValid && currentPlayer === userColor) {
                         cellClasses += " valid-move-highlight";
                     }
