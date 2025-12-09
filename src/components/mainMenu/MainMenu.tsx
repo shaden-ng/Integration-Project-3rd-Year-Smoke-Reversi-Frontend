@@ -1,5 +1,7 @@
+
 import { motion } from "framer-motion";
 import {Gamepad2, Info} from "lucide-react";
+import './MainMenu.scss';
 
 export function MainMenu({ onStart, onAbout }: { onStart: () => void; onAbout: () => void }) {
     const menuItems = [
@@ -11,21 +13,21 @@ export function MainMenu({ onStart, onAbout }: { onStart: () => void; onAbout: (
         <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="w-full max-w-md"
+            className="main-menu-wrapper"
         >
-            <div className="bg-white rounded-2xl shadow-2xl p-8">
-                <div className="flex flex-col gap-6 text-center">
+            <div className="main-menu-card">
+                <div className="menu-content">
                     <div>
-                        <h1 className="text-4xl font-bold text-gray-900 mb-2">Reversi</h1>
-                        <p className="text-gray-600">The Classic Strategy Game</p>
+                        <h1 className="menu-title">Reversi</h1>
+                        <p className="menu-subtitle">The Classic Strategy Game</p>
                     </div>
 
-                    <div className="flex flex-col gap-3">
+                    <div className="menu-items">
                         {menuItems.map((item) => (
                             <button
                                 key={item.label}
                                 onClick={item.action}
-                                className="flex items-center justify-center gap-3 px-6 py-4 bg-green-600 hover:bg-green-700 text-white rounded-xl font-semibold transition-all transform hover:scale-105 active:scale-95 shadow-lg"
+                                className="menu-button"
                             >
                                 <item.icon size={24} />
                                 {item.label}

@@ -1,9 +1,9 @@
 import type {Player} from "./Player.ts";
 
-type CellValue = 'black' | 'white' | null;
-type GameStatus = 'InProgress' | 'Finished';
+export type CellValue = 'black' | 'white' | null;
+export type GameStatus = 'InProgress' | 'Finished';
 
-interface ReversiMatch {
+export interface ReversiMatch {
     id: string;
     playerBlack: Player;
     playerWhite: Player;

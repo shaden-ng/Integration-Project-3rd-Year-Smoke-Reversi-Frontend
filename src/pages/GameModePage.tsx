@@ -1,5 +1,5 @@
 import {Outlet, useLocation, useNavigate } from "react-router";
-import { GameModeSelector } from "../components/GameModeSelector";
+import { GameModeSelector } from "../components/gameModeSelector/GameModeSelector.tsx";
 
 export function GameModePage() {
     const navigate = useNavigate();
@@ -8,7 +8,7 @@ export function GameModePage() {
     const showSelector = location.pathname === '/game-mode';
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-green-900 via-green-800 to-emerald-900 flex items-center justify-center p-4">
+        <>
             {showSelector && (
                 <GameModeSelector
                     onVsPlayer={() => navigate('/game-mode/game-vs-player')}
@@ -17,6 +17,6 @@ export function GameModePage() {
                 />
             )}
             <Outlet />
-        </div>
+        </>
     );
 }

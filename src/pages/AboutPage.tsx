@@ -1,23 +1,25 @@
+
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import {useNavigate} from "react-router";
+import './AboutPage.scss'; // New SCSS import
 
 export function AboutPage() {
     const navigate = useNavigate();
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-green-900 via-green-800 to-emerald-900 flex items-center justify-center p-4">
+        <div className="about-page-wrapper">
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="w-full max-w-2xl"
+                className="about-page-content"
             >
-                <div className="bg-white rounded-2xl shadow-2xl p-8">
-                    <h1 className="text-3xl font-bold text-gray-900 mb-4">About Reversi</h1>
+                <div className="about-card">
+                    <h1 className="about-title">About Reversi</h1>
 
-                    <div className="space-y-4 text-gray-700 leading-relaxed">
+                    <div className="about-text-content">
                         <p>
-                            Reversi, also known as Othello, is a classic strategy board game for two players.
+                            Reversi is a classic strategy board game for two players.
                             The game is played on an 8×8 board with 64 discs that are black on one side and white on the other.
                         </p>
 
@@ -32,15 +34,17 @@ export function AboutPage() {
                             playable empty square is filled. The player with the most discs of their color on the board wins!
                         </p>
 
-                        <div className="bg-green-50 border-l-4 border-green-600 p-4 rounded">
-                            <p className="font-semibold text-green-900">Quick Tip:</p>
-                            <p className="text-green-800">Control the corners and edges for strategic advantage!</p>
+                        <div className="tip-box">
+                            <p className="tip-header">Quick Tip: </p>
+                            <p className="tip-body">Control the corners and edges for strategic advantage!</p>
+                            <p className="tip-body">Also try to have a iq higher than 50!</p>
+
                         </div>
                     </div>
 
                     <button
                         onClick={() => navigate('/')}
-                        className="mt-6 flex items-center justify-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl font-semibold transition-all w-full shadow-lg"
+                        className="back-button"
                     >
                         <ArrowLeft size={20} />
                         Back to Menu
