@@ -1,0 +1,204 @@
+$board-size: 8;
+$cell-base-size: 64px;
+$disc-base-size: 85%;
+
+.reversi-game-page-wrapper {
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.reversi-game-content {
+  background-color: white;
+  border-radius: 1rem;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  padding: 2rem;
+}
+
+.game-header {
+  margin-bottom: 1.5rem;
+
+  h2 {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #1f2937;
+    margin-bottom: 0.5rem;
+  }
+}
+
+.score-wrap {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.player-score {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background-color: #f3f4f6;
+  transition: all 0.2s;
+
+  .player-name {
+    font-weight: 600;
+  }
+
+  &.current-player {
+    background-color: #1f2937;
+    color: white;
+
+    .disc-icon.disc-white {
+      border-color: #1f2937;
+    }
+  }
+}
+
+.disc-icon {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  border-width: 2px;
+
+  &.disc-black {
+    background-color: black;
+    border-color: #9ca3af;
+  }
+  &.disc-white {
+    background-color: white;
+    border-color: #9ca3af;
+  }
+}
+
+.board-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.reversi-board {
+  display: grid;
+  grid-template-columns: repeat($board-size, 1fr);
+  gap: 4px;
+  background-color: #14532d; /* dark green */
+  padding: 8px;
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.reversi-cell {
+  width: $cell-base-size;
+  height: $cell-base-size;
+  background-color: #27ae60; /* medium green */
+  border: 2px solid #1e8449; /* dark border */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: #34c478; /* lighter green on hover */
+  }
+}
+
+.valid-move-highlight {
+  box-shadow: 0 0 0 3px #facc15; /* yellow ring */
+}
+
+.disc {
+  width: $disc-base-size;
+  height: $disc-base-size;
+  border-radius: 50%;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+  transform: scale(1);
+
+  &:hover {
+    transform: scale(1.05);
+  }
+}
+
+.disc-black {
+  background-color: #1f2937;
+  border: 2px solid #374151;
+}
+
+.disc-white {
+  background-color: white;
+  border: 2px solid #e5e7eb;
+}
+
+.valid-move-indicator {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background-color: #facc15;
+  opacity: 0.7;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.winner-popup {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background-color: #f0fff4;
+  border: 2px solid #34c758;
+  border-radius: 0.75rem;
+  text-align: center;
+
+  .winner-text {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #1f2937;
+  }
+
+  .final-score {
+    color: #374151;
+    margin-top: 0.25rem;
+  }
+}
+
+
+.game-controls {
+  display: flex;
+  gap: 1rem;
+}
+
+.new-game-button, .back-button {
+  flex: 1 1 0%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.new-game-button {
+  background-color: #2563eb;
+  &:hover {
+    background-color: #1d4ed8;
+  }
+}
+
+.back-button {
+  background-color: #10b981;
+  &:hover {
+    background-color: #059669;
+  }
+}
