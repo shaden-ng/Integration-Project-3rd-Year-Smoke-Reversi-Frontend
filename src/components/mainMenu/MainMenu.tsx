@@ -19,7 +19,7 @@ export function MainMenu({ onStart, onAbout }: { onStart: () => void; onAbout: (
                 <div className="menu-content">
                     <div>
                         <h1 className="menu-title">Reversi</h1>
-                        <p className="menu-subtitle">The Classic Strategy Game</p>
+                        <p className="menu-subtitle">The best strategy game you have ever played.</p>
                     </div>
 
                     <div className="menu-items">
