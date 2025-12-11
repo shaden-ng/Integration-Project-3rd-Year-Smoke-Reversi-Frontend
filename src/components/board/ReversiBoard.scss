@@ -8,6 +8,17 @@ $disc-base-size: 85%;
   margin: 0 auto;
 }
 
+.invalid-move-message {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background-color: #fee;
+  border: 2px solid #ef4444;
+  border-radius: 0.75rem;
+  text-align: center;
+  font-weight: 600;
+  color: #991b1b;
+}
+
 .reversi-game-content {
   background-color: white;
   border-radius: 1rem;

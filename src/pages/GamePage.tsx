@@ -7,6 +7,20 @@ import type {CellValue, ReversiMatch} from "../models/ReversiMatch.ts";
 import { ReversiBoardContainer } from "../components/board/ReversiBoardContainer.tsx";
 import '../components/board/ReversiBoard.scss'
 
+// Add this CSS to your ReversiBoard.scss file:
+/*
+.invalid-move-message {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background-color: #fee;
+  border: 2px solid #ef4444;
+  border-radius: 0.75rem;
+  text-align: center;
+  font-weight: 600;
+  color: #991b1b;
+}
+*/
+
 export function GamePage({
                              mode,
                              playerBlack,
@@ -39,6 +53,7 @@ export function GamePage({
     });
 
     const [showWinner, setShowWinner] = useState(false);
+    const [invalidMoveMessage, setInvalidMoveMessage] = useState<string | null>(null);
     const userColor = 'black'; // Demo: user always plays black
 
     const getValidMoves = (board: CellValue[][], player: 'black' | 'white'): [number, number][] => {
@@ -102,13 +117,34 @@ export function GamePage({
     };
 
     const handleCellClick = (row: number, col: number) => {
-        if (match.status === 'Finished') return;
-        if (match.currentPlayer !== userColor) return;
+        setInvalidMoveMessage(null);
+
+        if (match.status === 'Finished') {
+            setInvalidMoveMessage('Game is finished!');
+            setTimeout(() => setInvalidMoveMessage(null), 2000);
+            return;
+        }
+
+        if (match.currentPlayer !== userColor) {
+            setInvalidMoveMessage(`It's ${match.currentPlayer === 'black' ? playerBlack.username : secondPlayer.username}'s turn!`);
+            setTimeout(() => setInvalidMoveMessage(null), 2000);
+            return;
+        }
+
+        if (match.board[row][col] !== null) {
+            setInvalidMoveMessage('This cell is already occupied!');
+            setTimeout(() => setInvalidMoveMessage(null), 2000);
+            return;
+        }
 
         const validMoves = getValidMoves(match.board, match.currentPlayer);
         const isValid = validMoves.some(([r, c]) => r === row && c === col);
 
-        if (!isValid) return;
+        if (!isValid) {
+            setInvalidMoveMessage('Invalid move! You must flip at least one opponent disc.');
+            setTimeout(() => setInvalidMoveMessage(null), 2000);
+            return;
+        }
 
         const newBoard = flipDiscs(match.board, row, col, match.currentPlayer);
         const nextPlayer = match.currentPlayer === 'black' ? 'white' : 'black';
@@ -129,7 +165,6 @@ export function GamePage({
         } else if (!hasNextPlayerMoves && hasCurrentPlayerMoves) {
             newCurrentPlayer = match.currentPlayer;
         }
-
 
         setMatch({
             ...match,
@@ -165,6 +200,17 @@ export function GamePage({
                     onCellClick={handleCellClick}
                 />
 
+                {invalidMoveMessage && (
+                    <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        className="invalid-move-message"
+                    >
+                        {invalidMoveMessage}
+                    </motion.div>
+                )}
+
                 {showWinner && (
                     <div className="winner-popup">
                         <p className="winner-text">
@@ -193,6 +239,7 @@ export function GamePage({
                                 validMoves: []
                             });
                             setShowWinner(false);
+                            setInvalidMoveMessage(null);
                         }}
                         className="new-game-button"
                     >
