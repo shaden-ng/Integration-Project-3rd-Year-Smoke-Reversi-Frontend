@@ -19,14 +19,7 @@ export function GamePage({
     const navigate = useNavigate();
     const secondPlayer: Player = playerWhite ?? { id: -1, username: "AI" };
 
-    const createInitialBoard = (): CellValue[][] => {
-        const board = Array(8).fill(null).map(() => Array(8).fill(null));
-        board[3][3] = 'white';
-        board[3][4] = 'black';
-        board[4][3] = 'black';
-        board[4][4] = 'white';
-        return board;
-    };
+
 
     const [match, setMatch] = useState<ReversiMatch>({
         id: crypto.randomUUID(),
