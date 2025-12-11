@@ -33,14 +33,17 @@ export function ReversiBoardContainer({
             <div className="game-header">
                 <h2>{modeLabel}</h2>
                 <div className="score-wrap">
+
                     <div className={`player-score ${match.currentPlayer === 'black' ? 'current-player' : ''}`}>
                         <div className="disc-icon disc-black"></div>
                         <span className="player-name">{playerBlack.username}: {blackCount}</span>
                     </div>
+
                     <div className={`player-score ${match.currentPlayer === 'white' ? 'current-player' : ''}`}>
                         <div className="disc-icon disc-white"></div>
                         <span className="player-name">{playerWhite.username}: {whiteCount}</span>
                     </div>
+
                 </div>
             </div>
 
