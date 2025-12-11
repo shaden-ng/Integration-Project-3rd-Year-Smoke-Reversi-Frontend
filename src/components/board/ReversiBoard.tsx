@@ -38,9 +38,7 @@ export function ReversiBoard({ board, validMoves, currentPlayer, userColor, onCe
                                 ></div>
                             )}
                             {!cell && isMoveValid && currentPlayer === userColor && (
-
                                 <div className="valid-move-indicator"></div>
-
                             )}
                         </div>
                     );
