@@ -31,7 +31,6 @@ export function ReversiBoard({ board, validMoves, currentPlayer, userColor, onCe
                             onClick={() => onCellClick(r, c)}
                             className={cellClasses}
                         >
-
                             {cell && (
                                 <div
                                     className={`disc ${cell === 'black' ? 'disc-black' : 'disc-white'}`}
