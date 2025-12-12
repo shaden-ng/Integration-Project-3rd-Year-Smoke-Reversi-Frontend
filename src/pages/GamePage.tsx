@@ -77,7 +77,6 @@ export function GamePage({
     const flipDiscs = (board: CellValue[][], row: number, col: number, player: 'black' | 'white'): CellValue[][] => {
         const newBoard = board.map(r => [...r]);
         const opponent = player === 'black' ? 'white' : 'black';
-        const directions = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
 
         newBoard[row][col] = player;
 
