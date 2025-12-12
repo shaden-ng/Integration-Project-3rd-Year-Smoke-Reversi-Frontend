@@ -7,20 +7,6 @@ import type {CellValue, ReversiMatch} from "../models/ReversiMatch.ts";
 import { ReversiBoardContainer } from "../components/board/ReversiBoardContainer.tsx";
 import '../components/board/ReversiBoard.scss'
 
-// Add this CSS to your ReversiBoard.scss file:
-/*
-.invalid-move-message {
-  margin-bottom: 1.5rem;
-  padding: 1rem;
-  background-color: #fee;
-  border: 2px solid #ef4444;
-  border-radius: 0.75rem;
-  text-align: center;
-  font-weight: 600;
-  color: #991b1b;
-}
-*/
-
 export function GamePage({
                              mode,
                              playerBlack,
