@@ -24,13 +24,13 @@ export function ReversiBoard({ board, validMoves, currentPlayer, userColor, onCe
                     if (isMoveValid && currentPlayer === userColor) {
                         cellClasses += " valid-move-highlight";
                     }
+
                     return (
                         <div
                             key={`${r}-${c}`}
                             onClick={() => onCellClick(r, c)}
                             className={cellClasses}
                         >
-
                             {cell && (
                                 <div
                                     className={`disc ${cell === 'black' ? 'disc-black' : 'disc-white'}`}
