@@ -33,6 +33,7 @@ export function ReversiBoard({ board, validMoves, currentPlayer, userColor, onCe
                         >
                             {cell && (
                                 <div
+                                    key={`disc-${r}-${c}-${cell}`}
                                     className={`disc ${cell === 'black' ? 'disc-black' : 'disc-white'}`}
                                 ></div>
                             )}
