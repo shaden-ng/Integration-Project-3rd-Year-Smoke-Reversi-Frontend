@@ -20,6 +20,7 @@ export function GamePage({
     const navigate = useNavigate();
     const secondPlayer: Player = playerWhite ?? { id: crypto.randomUUID(), username: "AI" };
     const initializedRef = useRef(false);
+    const pollingIntervalRef = useRef<number | null>(null);
 
     const createInitialBoard = (): CellValue[][] => {
         const board = Array(8).fill(null).map(() => Array(8).fill(null));
@@ -52,7 +53,6 @@ export function GamePage({
         try {
             const discColor = disc === 'black' ? 'BLACK' : 'WHITE';
             const response = await GameService.getValidMoves(gameId, discColor);
-            // Backend returns int[][] - convert to [number, number][]
             return response.data.map((move: number[]) => [move[0], move[1]] as [number, number]);
         } catch (err) {
             console.error('Failed to fetch valid moves:', err);
@@ -60,7 +60,61 @@ export function GamePage({
         }
     };
 
-    // Initialize game from backend when component mounts
+    // Poll game state from backend
+    const pollGameState = async (gameId: string) => {
+        try {
+            const response = await GameService.getGame(gameId);
+            const gameState = response.data;
+
+            console.log('Polled game state:', gameState);
+
+            if (!gameState || !gameState.boardDto || !gameState.boardDto.cells) {
+                console.warn('Game state or board is missing:', gameState);
+                return;
+            }
+
+
+            // Convert backend board format to frontend format
+            const backendCells = gameState.boardDto.cells;
+            const newBoard: CellValue[][] = backendCells.map((row: (string | null)[]) =>
+                row.map((cell: string | null) => {
+                    if (cell === 'BLACK') return 'black';
+                    if (cell === 'WHITE') return 'white';
+                    return null;
+                })
+            );
+
+            const currentPlayer = gameState.currentTurn === 'BLACK' ? 'black' : 'white';
+            const status = gameState.gameStatus === 'FINISHED' ? 'Finished' : 'InProgress';
+
+            const validMoves = status === 'InProgress'
+                ? await fetchValidMoves(gameId, currentPlayer)
+                : [];
+
+            setMatch(prev => ({
+                ...prev,
+                board: newBoard,
+                currentPlayer,
+                status,
+                validMoves
+            }));
+
+            setCurrentValidMoves(validMoves);
+
+            if (status === 'Finished') {
+                setShowWinner(true);
+                if (pollingIntervalRef.current !== null) {
+                    clearInterval(pollingIntervalRef.current);
+                    pollingIntervalRef.current = null;
+                }
+            }
+
+        } catch (err) {
+            console.error('Failed to poll game state:', err);
+        }
+    };
+
+    // Initialize game from backend
     useEffect(() => {
         if (initializedRef.current) return;
         initializedRef.current = true;
@@ -84,16 +138,21 @@ export function GamePage({
                 setMatch(prev => ({
                     ...prev,
                     id: gameId,
+                    currentPlayer: 'black',
                     validMoves
                 }));
 
                 setCurrentValidMoves(validMoves);
-            } catch (err: any) {
+
+                pollingIntervalRef.current = window.setInterval(() => {
+                    pollGameState(gameId);
+                }, 2000);
+
+            } catch (err: unknown) {
                 console.error('Failed to create game:', err);
-                const errorMsg =
-                    err.response?.data?.message ||
-                    err.response?.data ||
-                    'Failed to create game.';
+                const errorMsg = err && typeof err === 'object' && 'response' in err
+                    ? (err.response as { data?: { message?: string } }).data?.message || 'Failed to create game.'
+                    : 'Failed to create game.';
                 setError(typeof errorMsg === 'string' ? errorMsg : JSON.stringify(errorMsg));
             } finally {
                 setLoading(false);
@@ -101,68 +160,14 @@ export function GamePage({
         };
 
         initializeGame();
+
+        return () => {
+            if (pollingIntervalRef.current !== null) {
+                clearInterval(pollingIntervalRef.current);
+                pollingIntervalRef.current = null;
+            }
+        };
     }, []);
-
-
-    const getValidMoves = (board: CellValue[][], player: 'black' | 'white'): [number, number][] => {
-        const validMoves: [number, number][] = [];
-        const directions = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
-
-        for (let row = 0; row < 8; row++) {
-            for (let col = 0; col < 8; col++) {
-                if (board[row][col] !== null) continue;
-
-                for (const [dx, dy] of directions) {
-                    let r = row + dx;
-                    let c = col + dy;
-                    let hasOpponent = false;
-
-                    while (r >= 0 && r < 8 && c >= 0 && c < 8) {
-                        if (board[r][c] === null) break;
-                        if (board[r][c] === player) {
-                            if (hasOpponent) {
-                                validMoves.push([row, col]);
-                            }
-                            break;
-                        }
-                        hasOpponent = true;
-                        r += dx;
-                        c += dy;
-                    }
-                }
-            }
-        }
-
-        return [...new Set(validMoves.map(m => m.join(','))).values()].map(m => m.split(',').map(Number) as [number, number]);
-    };
-
-    const flipDiscs = (board: CellValue[][], row: number, col: number, player: 'black' | 'white'): CellValue[][] => {
-        const newBoard = board.map(r => [...r]);
-        const opponent = player === 'black' ? 'white' : 'black';
-        const directions = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
-
-        newBoard[row][col] = player;
-
-        for (const [dx, dy] of directions) {
-            const toFlip: [number, number][] = [];
-            let r = row + dx;
-            let c = col + dy;
-
-            while (r >= 0 && r < 8 && c >= 0 && c < 8 && newBoard[r][c] === opponent) {
-                toFlip.push([r, c]);
-                r += dx;
-                c += dy;
-            }
-
-            if (r >= 0 && r < 8 && c >= 0 && c < 8 && newBoard[r][c] === player && toFlip.length > 0) {
-                toFlip.forEach(([fr, fc]) => {
-                    newBoard[fr][fc] = player;
-                });
-            }
-        }
-
-        return newBoard;
-    };
 
     const handleCellClick = async (row: number, col: number) => {
         setInvalidMoveMessage(null);
@@ -186,7 +191,6 @@ export function GamePage({
             return;
         }
 
-        // Check against backend valid moves
         const isValid = currentValidMoves.some(([r, c]) => r === row && c === col);
 
         if (!isValid) {
@@ -198,7 +202,6 @@ export function GamePage({
         try {
             setLoading(true);
 
-            // Send move to backend
             const response = await GameService.makeMove(
                 match.id,
                 playerBlack.id.toString(),
@@ -208,59 +211,29 @@ export function GamePage({
 
             console.log('Move response:', response.data);
 
-            // Update local state with response (if backend returns updated game state)
-            // For now, we'll continue with local logic
-            const newBoard = flipDiscs(match.board, row, col, match.currentPlayer);
-            const nextPlayer = match.currentPlayer === 'black' ? 'white' : 'black';
+            await pollGameState(match.id);
 
-            // Fetch valid moves from backend for next player
-            const nextValidMoves = await fetchValidMoves(match.id, nextPlayer);
-
-            const blackCount = newBoard.flat().filter(c => c === 'black').length;
-            const whiteCount = newBoard.flat().filter(c => c === 'white').length;
-            const hasNextPlayerMoves = nextValidMoves.length > 0;
-
-            // Check if current player has moves using local logic as fallback
-            const hasCurrentPlayerMoves = getValidMoves(newBoard, match.currentPlayer).length > 0;
-
-            let newStatus: ReversiMatch['status'] = 'InProgress';
-            let newCurrentPlayer: 'black' | 'white' = nextPlayer;
-            let finalWinnerPopup = false;
-            let updatedValidMoves = nextValidMoves;
-
-            if (blackCount + whiteCount === 64 || (!hasNextPlayerMoves && !hasCurrentPlayerMoves)) {
-                newStatus = 'Finished';
-                finalWinnerPopup = true;
-                updatedValidMoves = [];
-            } else if (!hasNextPlayerMoves && hasCurrentPlayerMoves) {
-                newCurrentPlayer = match.currentPlayer;
-                // Fetch valid moves for current player since they get another turn
-                updatedValidMoves = await fetchValidMoves(match.id, match.currentPlayer);
-            }
-
-            setMatch({
-                ...match,
-                board: newBoard,
-                status: newStatus,
-                currentPlayer: newCurrentPlayer,
-                validMoves: updatedValidMoves
-            });
-
-            setCurrentValidMoves(updatedValidMoves);
-            setShowWinner(finalWinnerPopup);
-            setLoading(false);
-
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error('Failed to make move:', err);
-            setError(err.response?.data?.message || 'Failed to make move');
-            setLoading(false);
+            const errorMsg = err && typeof err === 'object' && 'response' in err
+                ? (err.response as { data?: { message?: string } }).data?.message || 'Failed to make move'
+                : 'Failed to make move';
+            setError(errorMsg);
             setTimeout(() => setError(null), 3000);
+        } finally {
+            setLoading(false);
         }
     };
 
     const handleNewGame = async () => {
         try {
             setLoading(true);
+
+            if (pollingIntervalRef.current !== null) {
+                clearInterval(pollingIntervalRef.current);
+                pollingIntervalRef.current = null;
+            }
+
             const response = await GameService.createGame();
             const gameData = response.data;
 
@@ -268,7 +241,6 @@ export function GamePage({
 
             const gameId = gameData.gameId || gameData.id;
 
-            // Fetch initial valid moves
             const validMoves = await fetchValidMoves(gameId, 'black');
 
             setMatch({
@@ -285,6 +257,11 @@ export function GamePage({
             setShowWinner(false);
             setInvalidMoveMessage(null);
             setError(null);
+
+            pollingIntervalRef.current = window.setInterval(() => {
+                pollGameState(gameId);
+            }, 2000);
+
             setLoading(false);
         } catch (err) {
             console.error('Failed to create new game:', err);
