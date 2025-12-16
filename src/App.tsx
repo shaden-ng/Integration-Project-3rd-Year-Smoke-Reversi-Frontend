@@ -6,9 +6,12 @@ import {GamePage} from "./pages/GamePage.tsx";
 import './App.scss';
 
 export default function App() {
+    const BLACK_PLAYER_ID = '11111111-1111-0000-0000-000000000001';
+    const WHITE_PLAYER_ID = '22222222-2222-0000-0000-000000000002';
+
     const demoMatch = {
-        playerBlack: { id: 1, username: "Alice" },
-        playerWhite: { id: 2, username: "Bob" },
+        playerBlack: { id: BLACK_PLAYER_ID, username: "AnonymousBlack" },
+        playerWhite: { id: WHITE_PLAYER_ID, username: "AnonymousWhite" },
     };
 
     return (
