@@ -1,5 +1,7 @@
 import type {BoardDto} from "../BoardDto.ts";
-import type {DiscColor, GameStatus} from "../Game.ts";
+
+export type GameStatus = 'InProgress' | 'Finished';
+export type DiscColor = 'BLACK' | 'WHITE';
 
 export interface GameState {
     gameId?: string;

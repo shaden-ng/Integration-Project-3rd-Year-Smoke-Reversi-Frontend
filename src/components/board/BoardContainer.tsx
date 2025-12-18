@@ -1,11 +1,10 @@
-import { ReversiBoard } from "./ReversiBoard.tsx";
-import type { PlayerColor } from "../../types/Game.ts";
-import type {Player} from "../../types/Player.ts";
-import type {ReversiMatch} from "../../types/ReversiMatch.ts";
+import { Board } from "./Board.tsx";
+import type {Player, PlayerColor} from "../../models/Player.ts";
+import type {Match} from "../../models/Match.ts";
 
 interface ReversiBoardContainerProps {
     mode: 'player' | 'ai';
-    match: ReversiMatch;
+    match: Match;
     playerBlack: Player;
     playerWhite: Player;
     blackCount: number;
@@ -15,7 +14,7 @@ interface ReversiBoardContainerProps {
     onCellClick: (row: number, col: number) => void;
 }
 
-export function ReversiBoardContainer({
+export function BoardContainer({
                                           mode,
                                           match,
                                           playerBlack,
@@ -49,7 +48,7 @@ export function ReversiBoardContainer({
             </div>
 
             <div className="board-wrap">
-                <ReversiBoard
+                <Board
                     board={match.board}
                     validMoves={currentValidMoves}
                     currentPlayer={match.currentPlayer}

@@ -1,12 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import type { CellValue, PlayerColor } from "../types/Game.ts";
-import { ReversiBoardContainer } from "../components/board/ReversiBoardContainer.tsx";
-import { useReversiGame } from "../hooks/useReversiGame";
-import '../components/board/ReversiBoard.scss'
-import type {Player} from "../types/Player.ts";
-import type {ReversiMatch} from "../types/ReversiMatch.ts";
+import { BoardContainer } from "../components/board/BoardContainer.tsx";
+import { useGame, useValidMoves, useCreateGame, useMakeMove } from "../hooks/useGame.ts";
+import '../components/board/Board.scss'
+import type { Player, PlayerColor } from "../models/Player.ts";
+import type { CellValue, Match } from "../models/Match.ts";
 
 export function GamePage({
                              mode,
@@ -25,17 +24,16 @@ export function GamePage({
     const userColor: PlayerColor = 'black';
     const isInitializing = useRef(false);
 
-    const {
-        isLoading,
-        error,
-        gameState,
-        validMoves,
-        createGame,
-        makeMove,
+    // Separate hooks for better organization
+    const { isLoading, error, gameState, isGameFinished } = useGame(gameId);
+    const { validMoves, isLoading: isLoadingValidMoves } = useValidMoves(
+        gameId,
+        gameState?.currentTurn,
         isGameFinished
-    } = useReversiGame(gameId, !!gameId);
+    );
+    const { createGameAsync, isPending: isCreating } = useCreateGame();
+    const { makeMoveAsync, isPending: isMoving, error: moveError } = useMakeMove();
 
-    const showWinner = isGameFinished;
     const createInitialBoard = (): CellValue[][] => {
         const board = Array(8).fill(null).map(() => Array(8).fill(null));
         board[3][3] = 'white';
@@ -56,12 +54,12 @@ export function GamePage({
         );
     };
 
-    const match: ReversiMatch = gameState ? {
+    const match: Match = gameState ? {
         id: gameId!,
         playerBlack,
         playerWhite: secondPlayer,
         board: convertBoard(gameState.boardDto.cells),
-        status: gameState.gameStatus === 'FINISHED' ? 'Finished' : 'InProgress',
+        status: gameState.gameStatus === 'Finished' ? 'Finished' : 'InProgress',
         currentPlayer: gameState.currentTurn === 'BLACK' ? 'black' : 'white',
         validMoves
     } : {
@@ -82,7 +80,7 @@ export function GamePage({
 
         const initializeGame = async () => {
             try {
-                const response = await createGame.mutateAsync();
+                const response = await createGameAsync();
                 const newGameId = response.gameId || response.id;
                 if (newGameId) {
                     setGameId(newGameId);
@@ -94,8 +92,7 @@ export function GamePage({
         };
 
         initializeGame();
-    }, [gameId, createGame]);
-
+    }, [gameId, createGameAsync]);
 
     const handleCellClick = async (row: number, col: number) => {
         setInvalidMoveMessage(null);
@@ -129,7 +126,7 @@ export function GamePage({
         try {
             if (!gameId) return;
 
-            await makeMove.mutateAsync({
+            await makeMoveAsync({
                 gameId,
                 playerId: playerBlack.id.toString(),
                 row,
@@ -144,10 +141,11 @@ export function GamePage({
             setTimeout(() => setInvalidMoveMessage(null), 3000);
         }
     };
+
     const blackCount = match.board.flat().filter(c => c === 'black').length;
     const whiteCount = match.board.flat().filter(c => c === 'white').length;
 
-    const displayError = error || (makeMove.error ? 'Failed to make move' : null);
+    const displayError = error || (moveError ? 'Failed to make move' : null);
 
     return (
         <div className="reversi-game-page-wrapper">
@@ -156,7 +154,7 @@ export function GamePage({
                 animate={{ opacity: 1, scale: 1 }}
                 className="reversi-game-content"
             >
-                {(isLoading || createGame.isPending || makeMove.isPending) && (
+                {(isLoading || isCreating || isMoving) && (
                     <div className="loading-overlay">
                         <p>Loading...</p>
                     </div>
@@ -184,7 +182,7 @@ export function GamePage({
                     </motion.div>
                 )}
 
-                <ReversiBoardContainer
+                <BoardContainer
                     mode={mode}
                     match={match}
                     playerBlack={playerBlack}
@@ -207,7 +205,7 @@ export function GamePage({
                     </motion.div>
                 )}
 
-                {showWinner && (
+                {isGameFinished && (
                     <div className="winner-popup">
                         <p className="winner-text">
                             {blackCount > whiteCount
