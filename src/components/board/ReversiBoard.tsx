@@ -1,4 +1,4 @@
-import type { CellValue, PlayerColor } from "../../types/game";
+import type { CellValue, PlayerColor } from "../../types/Game.ts";
 import './ReversiBoard.scss';
 
 interface ReversiBoardProps {

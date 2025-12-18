@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import type { CellValue, ReversiMatch, Player, PlayerColor } from "../types/game";
+import type { CellValue, PlayerColor } from "../types/Game.ts";
 import { ReversiBoardContainer } from "../components/board/ReversiBoardContainer.tsx";
 import { useReversiGame } from "../hooks/useReversiGame";
 import '../components/board/ReversiBoard.scss'
+import type {Player} from "../types/Player.ts";
+import type {ReversiMatch} from "../types/ReversiMatch.ts";
 
 export function GamePage({
                              mode,

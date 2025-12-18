@@ -1,12 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import * as GameService from "../services/GameService";
 import type {
-    GameState,
-    CreateGameResponse,
-    MakeMoveParams,
-    ValidMovesTuple,
     DiscColor
-} from "../types/game";
+} from "../types/Game.ts";
+import type {GameState} from "../types/api/GameState.ts";
+import type {CreateGameResponse} from "../types/api/CreateGameResponse.ts";
+import type {MakeMoveParams} from "../types/MakeMoveParams.ts";
+import type {ValidMovesTuple} from "../types/utils.ts";
 
 export function useReversiGame(gameId: string | null, enabled: boolean = true) {
     const queryClient = useQueryClient();

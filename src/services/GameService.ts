@@ -1,10 +1,10 @@
 import axios from "axios";
 import type {
-    GameState,
-    CreateGameResponse,
-    MakeMoveRequest,
     DiscColor
-} from "../types/game";
+} from "../types/Game.ts";
+import type {GameState} from "../types/api/GameState.ts";
+import type {CreateGameResponse} from "../types/api/CreateGameResponse.ts";
+import type {MakeMoveRequest} from "../types/api/MakeMoveRequest.ts";
 
 axios.defaults.baseURL = "/api";
 

@@ -1,5 +1,7 @@
 import { ReversiBoard } from "./ReversiBoard.tsx";
-import type { ReversiMatch, Player, PlayerColor } from "../../types/game";
+import type { PlayerColor } from "../../types/Game.ts";
+import type {Player} from "../../types/Player.ts";
+import type {ReversiMatch} from "../../types/ReversiMatch.ts";
 
 interface ReversiBoardContainerProps {
     mode: 'player' | 'ai';
