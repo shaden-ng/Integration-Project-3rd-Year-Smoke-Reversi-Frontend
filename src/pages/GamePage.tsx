@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import type { CellValue, ReversiMatch, Player, PlayerColor } from "../types/game";
@@ -19,9 +19,9 @@ export function GamePage({
     const secondPlayer: Player = playerWhite ?? { id: crypto.randomUUID(), username: "AI" };
 
     const [gameId, setGameId] = useState<string | null>(null);
-    const [showWinner, setShowWinner] = useState(false);
     const [invalidMoveMessage, setInvalidMoveMessage] = useState<string | null>(null);
     const userColor: PlayerColor = 'black';
+    const isInitializing = useRef(false);
 
     const {
         isLoading,
@@ -33,6 +33,7 @@ export function GamePage({
         isGameFinished
     } = useReversiGame(gameId, !!gameId);
 
+    const showWinner = isGameFinished;
     const createInitialBoard = (): CellValue[][] => {
         const board = Array(8).fill(null).map(() => Array(8).fill(null));
         board[3][3] = 'white';
@@ -71,9 +72,11 @@ export function GamePage({
         validMoves: []
     };
 
-    // Initialize game on mount
+    // Initialize game
     useEffect(() => {
-        if (gameId) return;
+        if (gameId || isInitializing.current) return;
+
+        isInitializing.current = true;
 
         const initializeGame = async () => {
             try {
@@ -84,18 +87,13 @@ export function GamePage({
                 }
             } catch (err) {
                 console.error('Failed to create game:', err);
+                isInitializing.current = false;
             }
         };
 
         initializeGame();
-    }, []);
+    }, [gameId, createGame]);
 
-    // Show winner when game finishes
-    useEffect(() => {
-        if (isGameFinished && !showWinner) {
-            setShowWinner(true);
-        }
-    }, [isGameFinished, showWinner]);
 
     const handleCellClick = async (row: number, col: number) => {
         setInvalidMoveMessage(null);
