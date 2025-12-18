@@ -1,24 +1,41 @@
 import axios from "axios";
+import type {
+    GameState,
+    CreateGameResponse,
+    MakeMoveRequest,
+    DiscColor
+} from "../types/game";
+
 axios.defaults.baseURL = "/api";
 
-export const GameService = {
-    // Create a new standalone game (not from game platform)
-    createGame: () =>
-        axios.post("/games"),
+export async function createGame(): Promise<CreateGameResponse> {
+    const { data } = await axios.post<CreateGameResponse>("/games");
+    return data;
+}
 
-    // Get game by ID
-    getGame: (id: string) =>
-        axios.get(`/games/${id}`),
+export async function getGame(id: string): Promise<GameState> {
+    const { data } = await axios.get<GameState>(`/games/${id}`);
+    return data;
+}
 
-    // Make a move
-    makeMove: (gameId: string, playerId: string, row: number, col: number) =>
-        axios.post(`/games/${gameId}/moves`, {
-            id: playerId,
-            row,
-            column: col
-        }),
+export async function makeMove(
+    gameId: string,
+    playerId: string,
+    row: number,
+    col: number
+): Promise<void> {
+    const moveRequest: MakeMoveRequest = {
+        id: playerId,
+        row,
+        column: col
+    };
+    await axios.post(`/games/${gameId}/moves`, moveRequest);
+}
 
-    // Get valid moves for a disc color
-    getValidMoves: (gameId: string, disc: 'BLACK' | 'WHITE') =>
-        axios.get(`/games/${gameId}/${disc}/moves`)
-};
+export async function getValidMoves(
+    gameId: string,
+    disc: DiscColor
+): Promise<number[][]> {
+    const { data } = await axios.get<number[][]>(`/games/${gameId}/${disc}/moves`);
+    return data;
+}

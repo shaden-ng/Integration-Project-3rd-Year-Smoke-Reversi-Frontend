@@ -1,6 +1,5 @@
 import { ReversiBoard } from "./ReversiBoard.tsx";
-import type {ReversiMatch} from "../../models/ReversiMatch.ts";
-import type {Player} from "../../models/Player.ts";
+import type { ReversiMatch, Player, PlayerColor } from "../../types/game";
 
 interface ReversiBoardContainerProps {
     mode: 'player' | 'ai';
@@ -9,7 +8,7 @@ interface ReversiBoardContainerProps {
     playerWhite: Player;
     blackCount: number;
     whiteCount: number;
-    userColor: 'black' | 'white';
+    userColor: PlayerColor;
     currentValidMoves: [number, number][];
     onCellClick: (row: number, col: number) => void;
 }

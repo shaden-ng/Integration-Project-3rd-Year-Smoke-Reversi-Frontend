@@ -1,11 +1,11 @@
-import type { CellValue } from "../../models/ReversiMatch.ts";
+import type { CellValue, PlayerColor } from "../../types/game";
 import './ReversiBoard.scss';
 
 interface ReversiBoardProps {
     board: CellValue[][];
     validMoves: [number, number][];
-    currentPlayer: 'black' | 'white';
-    userColor: 'black' | 'white';
+    currentPlayer: PlayerColor;
+    userColor: PlayerColor;
     onCellClick: (row: number, col: number) => void;
 }
 
