@@ -25,14 +25,14 @@ export function GamePage({
     const isInitializing = useRef(false);
 
     // Separate hooks for better organization
-    const { isLoading, error, gameState, isGameFinished } = useGame(gameId);
-    const { validMoves, isLoading: isLoadingValidMoves } = useValidMoves(
+    const { error, gameState, isGameFinished } = useGame(gameId);
+    const { validMoves } = useValidMoves(
         gameId,
         gameState?.currentTurn,
         isGameFinished
     );
-    const { createGameAsync, isPending: isCreating } = useCreateGame();
-    const { makeMoveAsync, isPending: isMoving, error: moveError } = useMakeMove();
+    const { createGameAsync } = useCreateGame();
+    const { makeMoveAsync, error: moveError } = useMakeMove();
 
     const createInitialBoard = (): CellValue[][] => {
         const board = Array(8).fill(null).map(() => Array(8).fill(null));
@@ -154,12 +154,6 @@ export function GamePage({
                 animate={{ opacity: 1, scale: 1 }}
                 className="reversi-game-content"
             >
-                {(isLoading || isCreating || isMoving) && (
-                    <div className="loading-overlay">
-                        <p>Loading...</p>
-                    </div>
-                )}
-
                 {displayError && (
                     <motion.div
                         initial={{ opacity: 0, y: -10 }}
