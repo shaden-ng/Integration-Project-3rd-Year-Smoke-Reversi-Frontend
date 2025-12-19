@@ -1,5 +1,5 @@
 import { Board } from "./Board.tsx";
-import type {Player, PlayerColor} from "../../models/Player.ts";
+import type {Player} from "../../models/Player.ts";
 import type {Match} from "../../models/Match.ts";
 
 interface ReversiBoardContainerProps {
@@ -9,8 +9,8 @@ interface ReversiBoardContainerProps {
     playerWhite: Player;
     blackCount: number;
     whiteCount: number;
-    userColor: PlayerColor;
     currentValidMoves: [number, number][];
+    invalidMove?: { row: number; col: number } | null;
     onCellClick: (row: number, col: number) => void;
 }
 
@@ -21,9 +21,9 @@ export function BoardContainer({
                                           playerWhite,
                                           blackCount,
                                           whiteCount,
-                                          userColor,
                                           currentValidMoves,
-                                          onCellClick
+                                          onCellClick,
+                                          invalidMove
                                       }: ReversiBoardContainerProps) {
 
     const modeLabel = mode === 'player' ? 'Player vs Player' : 'Player vs AI';
@@ -52,8 +52,8 @@ export function BoardContainer({
                     boardDto={match.boardDto}
                     validMoves={currentValidMoves}
                     currentPlayer={match.currentPlayer}
-                    userColor={userColor}
                     onCellClick={onCellClick}
+                    invalidMove={invalidMove}
                 />
             </div>
         </>

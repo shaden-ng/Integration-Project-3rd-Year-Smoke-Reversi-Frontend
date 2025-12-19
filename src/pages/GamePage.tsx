@@ -5,7 +5,7 @@ import { BoardContainer } from "../components/board/BoardContainer.tsx";
 import { useGame, useValidMoves, useCreateGame, useMakeMove } from "../hooks/useGame.ts";
 import { extractErrorMessage } from "../utils/errorHandler.ts";
 import '../components/board/Board.scss'
-import type { Player, PlayerColor } from "../models/Player.ts";
+import type { Player } from "../models/Player.ts";
 import type { CellValue, Match } from "../models/Match.ts";
 
 export function GamePage({
@@ -15,20 +15,20 @@ export function GamePage({
                          }: {
     mode: 'player' | 'ai';
     playerBlack: Player;
-    playerWhite?: Player;
+    playerWhite: Player;
 }) {
     useNavigate();
     const secondPlayer: Player = playerWhite ?? { id: crypto.randomUUID(), username: "AI" };
 
     const [gameId, setGameId] = useState<string | null>(null);
     const [invalidMoveMessage, setInvalidMoveMessage] = useState<string | null>(null);
-    const userColor: PlayerColor = 'black';
     const isInitializing = useRef(false);
 
-    const { error, gameDto, isGameFinished } = useGame(gameId);
+    const { gameDto, isGameFinished } = useGame(gameId);
     const { validMoves } = useValidMoves(gameId, gameDto?.currentTurn, isGameFinished);
     const { createGameAsync } = useCreateGame();
-    const { makeMoveAsync, error: moveError } = useMakeMove();
+    const { makeMoveAsync } = useMakeMove();
+    const [invalidMove, setInvalidMove] = useState<{row: number, col: number} | null>(null);
 
     // Initialize game
     useEffect(() => {
@@ -54,18 +54,29 @@ export function GamePage({
     const handleCellClick = async (row: number, col: number) => {
         if (!gameDto) return;
 
+        const currentPlayerId = gameDto.currentTurn === 'BLACK' ? playerBlack.id : playerWhite.id;
+
         try {
+
             if (!gameId) return;
+
             await makeMoveAsync({
                 gameId,
-                playerId: playerBlack.id.toString(),
+                playerId: currentPlayerId.toString(),
                 row,
                 col
             });
         } catch (err: unknown) {
+
             console.error('Failed to make move:', err);
-            setInvalidMoveMessage(extractErrorMessage(err, 'Failed to make move'));
-            setTimeout(() => setInvalidMoveMessage(null), 3000);
+            const message = extractErrorMessage(err, 'Failed to make move');
+            setInvalidMoveMessage(message);
+            setInvalidMove({ row, col });
+
+            setTimeout(() => {
+                setInvalidMoveMessage(null);
+                setInvalidMove(null);
+            }, 3000);
         }
     };
 
@@ -94,7 +105,7 @@ export function GamePage({
         validMoves
     };
 
-    const displayError = error || (moveError ? 'Failed to make move' : null);
+    //const displayError = error || (moveError ? 'Failed to make move' : null);
 
     return (
         <div className="reversi-game-page-wrapper">
@@ -103,27 +114,28 @@ export function GamePage({
                 animate={{ opacity: 1, scale: 1 }}
                 className="reversi-game-content"
             >
-                {displayError && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0 }}
-                        className="error-message"
-                        style={{
-                            position: 'fixed',
-                            top: '20px',
-                            left: '50%',
-                            transform: 'translateX(-50%)',
-                            background: '#ff4444',
-                            color: 'white',
-                            padding: '12px 24px',
-                            borderRadius: '8px',
-                            zIndex: 1000
-                        }}
-                    >
-                        {displayError.toString()}
-                    </motion.div>
-                )}
+                {/*TODO overbodig ni?*/}
+                {/*{displayError && (*/}
+                {/*    <motion.div*/}
+                {/*        initial={{ opacity: 0, y: -10 }}*/}
+                {/*        animate={{ opacity: 1, y: 0 }}*/}
+                {/*        exit={{ opacity: 0 }}*/}
+                {/*        className="error-message"*/}
+                {/*        style={{*/}
+                {/*            position: 'fixed',*/}
+                {/*            top: '20px',*/}
+                {/*            left: '50%',*/}
+                {/*            transform: 'translateX(-50%)',*/}
+                {/*            background: '#ff4444',*/}
+                {/*            color: 'white',*/}
+                {/*            padding: '12px 24px',*/}
+                {/*            borderRadius: '8px',*/}
+                {/*            zIndex: 1000*/}
+                {/*        }}*/}
+                {/*    >*/}
+                {/*        {displayError.toString()}*/}
+                {/*    </motion.div>*/}
+                {/*)}*/}
 
                 <BoardContainer
                     mode={mode}
@@ -132,8 +144,8 @@ export function GamePage({
                     playerWhite={secondPlayer}
                     blackCount={gameDto.scores.BLACK}
                     whiteCount={gameDto.scores.WHITE}
-                    userColor={userColor}
                     currentValidMoves={validMoves}
+                    invalidMove={invalidMove}
                     onCellClick={handleCellClick}
                 />
 

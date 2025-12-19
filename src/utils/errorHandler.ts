@@ -1,7 +1,17 @@
 import axios from 'axios';
 
-export function extractErrorMessage(error: unknown, defaultMessage = 'An error occurred'): string {
+
+//TODO mss in de backend een aparte global exception handler
+
+export function extractErrorMessage(
+    error: unknown,
+    defaultMessage = 'An error occurred'
+): string {
     if (axios.isAxiosError(error)) {
+
+        if (typeof error.response?.data === 'string') {
+            return error.response.data;
+        }
         return error.response?.data?.message || error.message || defaultMessage;
     }
 
@@ -11,3 +21,4 @@ export function extractErrorMessage(error: unknown, defaultMessage = 'An error o
 
     return defaultMessage;
 }
+

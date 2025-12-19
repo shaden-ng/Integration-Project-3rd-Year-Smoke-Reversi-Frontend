@@ -6,11 +6,11 @@ interface ReversiBoardProps {
     boardDto: CellValue[][];
     validMoves: [number, number][];
     currentPlayer: PlayerColor;
-    userColor: PlayerColor;
     onCellClick: (row: number, col: number) => void;
+    invalidMove?: { row: number; col: number } | null;
 }
 
-export function Board({ boardDto, validMoves, currentPlayer, userColor, onCellClick }: ReversiBoardProps) {
+export function Board({ boardDto, validMoves, onCellClick, invalidMove }: ReversiBoardProps) {
 
     const isValidMove = (r: number, c: number) =>
         validMoves.some(([vr, vc]) => vr === r && vc === c);
@@ -19,11 +19,16 @@ export function Board({ boardDto, validMoves, currentPlayer, userColor, onCellCl
         <div className="reversi-board">
             {boardDto.map((row, r) =>
                 row.map((cell, c) => {
+
                     const isMoveValid = isValidMove(r, c);
 
                     let cellClasses = "reversi-cell";
-                    if (isMoveValid && currentPlayer === userColor) {
+                    if (isMoveValid ) {
                         cellClasses += " valid-move-highlight";
+                    }
+
+                    if (invalidMove?.row === r && invalidMove?.col === c) {
+                        cellClasses += " invalid-move";
                     }
 
                     return (
@@ -38,7 +43,7 @@ export function Board({ boardDto, validMoves, currentPlayer, userColor, onCellCl
                                     className={`disc ${cell === 'black' ? 'disc-black' : 'disc-white'}`}
                                 ></div>
                             )}
-                            {!cell && isMoveValid && currentPlayer === userColor && (
+                            {!cell && isMoveValid &&  (
                                 <div className="valid-move-indicator"></div>
                             )}
                         </div>

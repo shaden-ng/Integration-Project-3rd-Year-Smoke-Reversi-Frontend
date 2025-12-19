@@ -8,6 +8,33 @@ $disc-base-size: 85%;
   margin: 0 auto;
 }
 
+
+.invalid-move {
+  animation: shake 0.5s;
+}
+
+@keyframes shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-5px); }
+  100% { transform: translateX(0); }
+}
+
+//TODO mss dit zodat messages boven het bord komen. nu duwt dat de board altijd
+//.invalid-move-message {
+//  position: absolute;
+//  top: 1rem;
+//  left: 50%;
+//  transform: translateX(-50%);
+//  z-index: 10;
+//  margin: 0;
+//}
+//
+//.reversi-game-content {
+//  position: relative;
+//}
+
 .invalid-move-message {
   margin-bottom: 1.5rem;
   padding: 1rem;
