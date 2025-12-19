@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { BoardContainer } from "../components/board/BoardContainer.tsx";
 import { useGame, useValidMoves, useCreateGame, useMakeMove } from "../hooks/useGame.ts";
+import { extractErrorMessage } from "../utils/errorHandler.ts";
 import '../components/board/Board.scss'
 import type { Player, PlayerColor } from "../models/Player.ts";
 import type { CellValue, Match } from "../models/Match.ts";
@@ -34,44 +35,6 @@ export function GamePage({
     const { createGameAsync } = useCreateGame();
     const { makeMoveAsync, error: moveError } = useMakeMove();
 
-    const createInitialBoard = (): CellValue[][] => {
-        const board = Array(8).fill(null).map(() => Array(8).fill(null));
-        board[3][3] = 'white';
-        board[3][4] = 'black';
-        board[4][3] = 'black';
-        board[4][4] = 'white';
-        return board;
-    };
-
-    // Convert backend board to frontend format
-    const convertBoard = (backendCells: (string | null)[][]): CellValue[][] => {
-        return backendCells.map((row) =>
-            row.map((cell) => {
-                if (cell === 'BLACK') return 'black';
-                if (cell === 'WHITE') return 'white';
-                return null;
-            })
-        );
-    };
-
-    const match: Match = gameState ? {
-        id: gameId!,
-        playerBlack,
-        playerWhite: secondPlayer,
-        board: convertBoard(gameState.boardDto.cells),
-        status: gameState.gameStatus === 'Finished' ? 'Finished' : 'InProgress',
-        currentPlayer: gameState.currentTurn === 'BLACK' ? 'black' : 'white',
-        validMoves
-    } : {
-        id: gameId || crypto.randomUUID(),
-        playerBlack,
-        playerWhite: secondPlayer,
-        board: createInitialBoard(),
-        status: 'InProgress',
-        currentPlayer: 'black',
-        validMoves: []
-    };
-
     // Initialize game
     useEffect(() => {
         if (gameId || isInitializing.current) return;
@@ -95,37 +58,10 @@ export function GamePage({
     }, [gameId, createGameAsync]);
 
     const handleCellClick = async (row: number, col: number) => {
-        setInvalidMoveMessage(null);
-
-        if (match.status === 'Finished') {
-            setInvalidMoveMessage('Game is finished!');
-            setTimeout(() => setInvalidMoveMessage(null), 2000);
-            return;
-        }
-
-        if (match.currentPlayer !== userColor) {
-            setInvalidMoveMessage(`It's ${match.currentPlayer === 'black' ? playerBlack.username : secondPlayer.username}'s turn!`);
-            setTimeout(() => setInvalidMoveMessage(null), 2000);
-            return;
-        }
-
-        if (match.board[row][col] !== null) {
-            setInvalidMoveMessage('This cell is already occupied!');
-            setTimeout(() => setInvalidMoveMessage(null), 2000);
-            return;
-        }
-
-        const isValid = validMoves.some(([r, c]) => r === row && c === col);
-
-        if (!isValid) {
-            setInvalidMoveMessage('Invalid move! You must flip at least one opponent disc.');
-            setTimeout(() => setInvalidMoveMessage(null), 2000);
-            return;
-        }
+        if (!gameState) return;
 
         try {
             if (!gameId) return;
-
             await makeMoveAsync({
                 gameId,
                 playerId: playerBlack.id.toString(),
@@ -134,12 +70,34 @@ export function GamePage({
             });
         } catch (err: unknown) {
             console.error('Failed to make move:', err);
-            const errorMsg = err && typeof err === 'object' && 'response' in err
-                ? (err.response as { data?: { message?: string } }).data?.message || 'Failed to make move'
-                : 'Failed to make move';
-            setInvalidMoveMessage(errorMsg);
+            setInvalidMoveMessage(extractErrorMessage(err, 'Failed to make move'));
             setTimeout(() => setInvalidMoveMessage(null), 3000);
         }
+    };
+
+    // Convert backend board to frontend format
+    const convertBoard = (backendCells: (string | null)[][]): CellValue[][] => {
+        return backendCells.map((row) =>
+            row.map((cell) => {
+                if (cell === 'BLACK') return 'black';
+                if (cell === 'WHITE') return 'white';
+                return null;
+            })
+        );
+    };
+
+    if (!gameState) {
+        return null;
+    }
+
+    const match: Match = {
+        id: gameId!,
+        playerBlack,
+        playerWhite: secondPlayer,
+        board: convertBoard(gameState.boardDto.cells),
+        status: gameState.gameStatus === 'Finished' ? 'Finished' : 'InProgress',
+        currentPlayer: gameState.currentTurn === 'BLACK' ? 'black' : 'white',
+        validMoves
     };
 
     const blackCount = match.board.flat().filter(c => c === 'black').length;
