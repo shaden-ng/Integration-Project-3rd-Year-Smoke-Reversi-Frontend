@@ -3,6 +3,8 @@ import type { GameDto, DiscColor } from "../models/api/GameDto";
 import type { CreateGameResponse } from "../models/api/CreateGameResponse";
 import type { MakeMoveRequest } from "../models/api/MakeMoveRequest";
 
+axios.defaults.baseURL = '/api';
+
 export async function createGame(): Promise<CreateGameResponse> {
     const { data } = await axios.post<CreateGameResponse>('/games');
     return data;
@@ -15,7 +17,7 @@ export async function getGame(gameId: string): Promise<GameDto> {
 
 export async function makeMove(gameId: string, playerId: string, row: number, col: number): Promise<void> {
     const moveRequest: MakeMoveRequest = {
-        playerId: playerId,
+        id: playerId,
         row,
         column: col
     };

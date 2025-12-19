@@ -49,7 +49,7 @@ export function BoardContainer({
 
             <div className="board-wrap">
                 <Board
-                    board={match.board}
+                    boardDto={match.boardDto}
                     validMoves={currentValidMoves}
                     currentPlayer={match.currentPlayer}
                     userColor={userColor}

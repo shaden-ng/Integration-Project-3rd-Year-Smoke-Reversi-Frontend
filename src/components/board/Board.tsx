@@ -3,21 +3,21 @@ import type {PlayerColor} from "../../models/Player.ts";
 import type {CellValue} from "../../models/Match.ts";
 
 interface ReversiBoardProps {
-    board: CellValue[][];
+    boardDto: CellValue[][];
     validMoves: [number, number][];
     currentPlayer: PlayerColor;
     userColor: PlayerColor;
     onCellClick: (row: number, col: number) => void;
 }
 
-export function Board({ board, validMoves, currentPlayer, userColor, onCellClick }: ReversiBoardProps) {
+export function Board({ boardDto, validMoves, currentPlayer, userColor, onCellClick }: ReversiBoardProps) {
 
     const isValidMove = (r: number, c: number) =>
         validMoves.some(([vr, vc]) => vr === r && vc === c);
 
     return (
         <div className="reversi-board">
-            {board.map((row, r) =>
+            {boardDto.map((row, r) =>
                 row.map((cell, c) => {
                     const isMoveValid = isValidMove(r, c);
 

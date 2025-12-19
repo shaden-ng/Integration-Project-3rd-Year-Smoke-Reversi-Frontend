@@ -88,7 +88,7 @@ export function GamePage({
         id: gameId!,
         playerBlack,
         playerWhite: secondPlayer,
-        board: convertBoard(gameDto.board.cells),
+        boardDto: convertBoard(gameDto.boardDto.cells),
         status: gameDto.gameStatus === 'FINISHED' ? 'Finished' : 'InProgress',
         currentPlayer: gameDto.currentTurn === 'BLACK' ? 'black' : 'white',
         validMoves

@@ -7,7 +7,7 @@ export interface Match {
     id: string;
     playerBlack: Player;
     playerWhite: Player;
-    board: CellValue[][];
+    boardDto: CellValue[][];
     status: MatchStatus;
     currentPlayer: 'black' | 'white';
     validMoves: [number, number][];

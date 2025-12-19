@@ -1,7 +1,7 @@
 export interface GameDto {
     gameId: string;
     lobbyId: string;
-    board: ReversiBoardDto;
+    boardDto: ReversiBoardDto;
     blackPlayer: PlayerDto;
     whitePlayer: PlayerDto;
     currentTurn: DiscColor;
