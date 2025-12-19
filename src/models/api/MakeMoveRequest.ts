@@ -1,7 +1,6 @@
 
-// TODO renaming 'id' to 'playerId'
 export interface MakeMoveRequest {
-    id: string;
+    playerId: string;
     row: number;
     column: number;
 }

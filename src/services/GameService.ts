@@ -1,30 +1,28 @@
-import axios from "axios"
-import type {DiscColor, GameState} from "../models/api/GameState.ts"
-import type {CreateGameResponse} from "../models/api/CreateGameResponse.ts"
-import type {MakeMoveRequest} from "../models/api/MakeMoveRequest.ts"
+import axios from "axios";
+import type { GameDto, DiscColor } from "../models/api/GameDto";
+import type { CreateGameResponse } from "../models/api/CreateGameResponse";
+import type { MakeMoveRequest } from "../models/api/MakeMoveRequest";
 
-axios.defaults.baseURL = "/api"
-
-export async function createGame() {
-    const {data} = await axios.post<CreateGameResponse>("/games")
-    return data
+export async function createGame(): Promise<CreateGameResponse> {
+    const { data } = await axios.post<CreateGameResponse>('/games');
+    return data;
 }
 
-export async function getGame(id: string) {
-    const {data} = await axios.get<GameState>(`/games/${id}`)
-    return data
+export async function getGame(gameId: string): Promise<GameDto> {
+    const { data } = await axios.get<GameDto>(`/games/${gameId}`);
+    return data;
 }
 
-export async function makeMove(gameId: string, playerId: string, row: number, col: number) {
+export async function makeMove(gameId: string, playerId: string, row: number, col: number): Promise<void> {
     const moveRequest: MakeMoveRequest = {
-        id: playerId,
+        playerId: playerId,
         row,
         column: col
-    }
-    await axios.post(`/games/${gameId}/moves`, moveRequest)
+    };
+    await axios.post(`/games/${gameId}/moves`, moveRequest);
 }
 
-export async function getValidMoves(gameId: string, disc: DiscColor) {
-    const {data} = await axios.get<number[][]>(`/games/${gameId}/${disc}/moves`)
-    return data
+export async function getValidMoves(gameId: string, disc: DiscColor): Promise<number[][]> {
+    const { data } = await axios.get<number[][]>(`/games/${gameId}/${disc}/moves`);
+    return data;
 }

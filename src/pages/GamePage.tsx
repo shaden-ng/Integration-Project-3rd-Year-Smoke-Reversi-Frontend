@@ -25,13 +25,8 @@ export function GamePage({
     const userColor: PlayerColor = 'black';
     const isInitializing = useRef(false);
 
-    // Separate hooks for better organization
-    const { error, gameState, isGameFinished } = useGame(gameId);
-    const { validMoves } = useValidMoves(
-        gameId,
-        gameState?.currentTurn,
-        isGameFinished
-    );
+    const { error, gameDto, isGameFinished } = useGame(gameId);
+    const { validMoves } = useValidMoves(gameId, gameDto?.currentTurn, isGameFinished);
     const { createGameAsync } = useCreateGame();
     const { makeMoveAsync, error: moveError } = useMakeMove();
 
@@ -44,9 +39,8 @@ export function GamePage({
         const initializeGame = async () => {
             try {
                 const response = await createGameAsync();
-                const newGameId = response.gameId || response.id;
-                if (newGameId) {
-                    setGameId(newGameId);
+                if (response.gameId) {
+                    setGameId(response.gameId);
                 }
             } catch (err) {
                 console.error('Failed to create game:', err);
@@ -58,7 +52,7 @@ export function GamePage({
     }, [gameId, createGameAsync]);
 
     const handleCellClick = async (row: number, col: number) => {
-        if (!gameState) return;
+        if (!gameDto) return;
 
         try {
             if (!gameId) return;
@@ -76,7 +70,7 @@ export function GamePage({
     };
 
     // Convert backend board to frontend format
-    const convertBoard = (backendCells: (string | null)[][]): CellValue[][] => {
+    const convertBoard = (backendCells: string[][]): CellValue[][] => {
         return backendCells.map((row) =>
             row.map((cell) => {
                 if (cell === 'BLACK') return 'black';
@@ -86,7 +80,7 @@ export function GamePage({
         );
     };
 
-    if (!gameState) {
+    if (!gameDto) {
         return null;
     }
 
@@ -94,14 +88,11 @@ export function GamePage({
         id: gameId!,
         playerBlack,
         playerWhite: secondPlayer,
-        board: convertBoard(gameState.boardDto.cells),
-        status: gameState.gameStatus === 'Finished' ? 'Finished' : 'InProgress',
-        currentPlayer: gameState.currentTurn === 'BLACK' ? 'black' : 'white',
+        board: convertBoard(gameDto.board.cells),
+        status: gameDto.gameStatus === 'FINISHED' ? 'Finished' : 'InProgress',
+        currentPlayer: gameDto.currentTurn === 'BLACK' ? 'black' : 'white',
         validMoves
     };
-
-    const blackCount = match.board.flat().filter(c => c === 'black').length;
-    const whiteCount = match.board.flat().filter(c => c === 'white').length;
 
     const displayError = error || (moveError ? 'Failed to make move' : null);
 
@@ -139,8 +130,8 @@ export function GamePage({
                     match={match}
                     playerBlack={playerBlack}
                     playerWhite={secondPlayer}
-                    blackCount={blackCount}
-                    whiteCount={whiteCount}
+                    blackCount={gameDto.scores.BLACK}
+                    whiteCount={gameDto.scores.WHITE}
                     userColor={userColor}
                     currentValidMoves={validMoves}
                     onCellClick={handleCellClick}
@@ -157,17 +148,17 @@ export function GamePage({
                     </motion.div>
                 )}
 
-                {isGameFinished && (
+                {isGameFinished && gameDto.winner && (
                     <div className="winner-popup">
                         <p className="winner-text">
-                            {blackCount > whiteCount
+                            {gameDto.winner === 'BLACK'
                                 ? `${playerBlack.username} wins!`
-                                : whiteCount > blackCount
+                                : gameDto.winner === 'WHITE'
                                     ? `${secondPlayer.username} wins!`
                                     : "It's a draw!"}
                         </p>
                         <p className="final-score">
-                            Final Score: {blackCount} - {whiteCount}
+                            Final Score: {gameDto.scores.BLACK} - {gameDto.scores.WHITE}
                         </p>
                     </div>
                 )}
