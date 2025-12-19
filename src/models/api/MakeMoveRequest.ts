@@ -1,6 +1,6 @@
 
 export interface MakeMoveRequest {
-    playerId: string;
+    id: string;
     row: number;
     column: number;
 }
