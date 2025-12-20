@@ -1,28 +1,34 @@
-import type { CellValue } from "../../models/ReversiMatch.ts";
-import './ReversiBoard.scss';
+import './Board.scss';
+import type {PlayerColor} from "../../models/Player.ts";
+import type {CellValue} from "../../models/Match.ts";
 
 interface ReversiBoardProps {
-    board: CellValue[][];
+    boardDto: CellValue[][];
     validMoves: [number, number][];
-    currentPlayer: 'black' | 'white';
-    userColor: 'black' | 'white';
+    currentPlayer: PlayerColor;
     onCellClick: (row: number, col: number) => void;
+    invalidMove?: { row: number; col: number } | null;
 }
 
-export function ReversiBoard({ board, validMoves, currentPlayer, userColor, onCellClick }: ReversiBoardProps) {
+export function Board({ boardDto, validMoves, onCellClick, invalidMove }: ReversiBoardProps) {
 
     const isValidMove = (r: number, c: number) =>
         validMoves.some(([vr, vc]) => vr === r && vc === c);
 
     return (
         <div className="reversi-board">
-            {board.map((row, r) =>
+            {boardDto.map((row, r) =>
                 row.map((cell, c) => {
+
                     const isMoveValid = isValidMove(r, c);
 
                     let cellClasses = "reversi-cell";
-                    if (isMoveValid && currentPlayer === userColor) {
+                    if (isMoveValid ) {
                         cellClasses += " valid-move-highlight";
+                    }
+
+                    if (invalidMove?.row === r && invalidMove?.col === c) {
+                        cellClasses += " invalid-move";
                     }
 
                     return (
@@ -37,7 +43,7 @@ export function ReversiBoard({ board, validMoves, currentPlayer, userColor, onCe
                                     className={`disc ${cell === 'black' ? 'disc-black' : 'disc-white'}`}
                                 ></div>
                             )}
-                            {!cell && isMoveValid && currentPlayer === userColor && (
+                            {!cell && isMoveValid &&  (
                                 <div className="valid-move-indicator"></div>
                             )}
                         </div>
