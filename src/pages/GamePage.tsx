@@ -114,29 +114,6 @@ export function GamePage({
                 animate={{ opacity: 1, scale: 1 }}
                 className="reversi-game-content"
             >
-                {/*TODO overbodig ni?*/}
-                {/*{displayError && (*/}
-                {/*    <motion.div*/}
-                {/*        initial={{ opacity: 0, y: -10 }}*/}
-                {/*        animate={{ opacity: 1, y: 0 }}*/}
-                {/*        exit={{ opacity: 0 }}*/}
-                {/*        className="error-message"*/}
-                {/*        style={{*/}
-                {/*            position: 'fixed',*/}
-                {/*            top: '20px',*/}
-                {/*            left: '50%',*/}
-                {/*            transform: 'translateX(-50%)',*/}
-                {/*            background: '#ff4444',*/}
-                {/*            color: 'white',*/}
-                {/*            padding: '12px 24px',*/}
-                {/*            borderRadius: '8px',*/}
-                {/*            zIndex: 1000*/}
-                {/*        }}*/}
-                {/*    >*/}
-                {/*        {displayError.toString()}*/}
-                {/*    </motion.div>*/}
-                {/*)}*/}
-
                 <BoardContainer
                     mode={mode}
                     match={match}

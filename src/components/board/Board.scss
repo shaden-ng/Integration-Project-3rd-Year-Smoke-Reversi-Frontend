@@ -21,22 +21,13 @@ $disc-base-size: 85%;
   100% { transform: translateX(0); }
 }
 
-//TODO mss dit zodat messages boven het bord komen. nu duwt dat de board altijd
-//.invalid-move-message {
-//  position: absolute;
-//  top: 1rem;
-//  left: 50%;
-//  transform: translateX(-50%);
-//  z-index: 10;
-//  margin: 0;
-//}
-//
-//.reversi-game-content {
-//  position: relative;
-//}
-
 .invalid-move-message {
-  margin-bottom: 1.5rem;
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  margin: 0 0 1.5rem 0;
   padding: 1rem;
   background-color: #fee;
   border: 2px solid #ef4444;
@@ -45,6 +36,11 @@ $disc-base-size: 85%;
   font-weight: 600;
   color: #991b1b;
 }
+
+.reversi-game-content {
+  position: relative;
+}
+
 
 .reversi-game-content {
   background-color: white;

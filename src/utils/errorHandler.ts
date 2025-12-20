@@ -1,7 +1,6 @@
 import axios from 'axios';
 
 
-//TODO mss in de backend een aparte global exception handler
 
 export function extractErrorMessage(
     error: unknown,
