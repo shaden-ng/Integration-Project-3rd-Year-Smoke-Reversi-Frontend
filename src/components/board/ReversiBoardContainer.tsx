@@ -1,29 +1,29 @@
-import { Board } from "./Board.tsx";
+import { ReversiBoard } from "./ReversiBoard.tsx";
+import type {ReversiMatch} from "../../models/ReversiMatch.ts";
 import type {Player} from "../../models/Player.ts";
-import type {Match} from "../../models/Match.ts";
 
 interface ReversiBoardContainerProps {
     mode: 'player' | 'ai';
-    match: Match;
+    match: ReversiMatch;
     playerBlack: Player;
     playerWhite: Player;
     blackCount: number;
     whiteCount: number;
+    userColor: 'black' | 'white';
     currentValidMoves: [number, number][];
-    invalidMove?: { row: number; col: number } | null;
     onCellClick: (row: number, col: number) => void;
 }
 
-export function BoardContainer({
+export function ReversiBoardContainer({
                                           mode,
                                           match,
                                           playerBlack,
                                           playerWhite,
                                           blackCount,
                                           whiteCount,
+                                          userColor,
                                           currentValidMoves,
-                                          onCellClick,
-                                          invalidMove
+                                          onCellClick
                                       }: ReversiBoardContainerProps) {
 
     const modeLabel = mode === 'player' ? 'Player vs Player' : 'Player vs AI';
@@ -48,12 +48,12 @@ export function BoardContainer({
             </div>
 
             <div className="board-wrap">
-                <Board
-                    boardDto={match.boardDto}
+                <ReversiBoard
+                    board={match.board}
                     validMoves={currentValidMoves}
                     currentPlayer={match.currentPlayer}
+                    userColor={userColor}
                     onCellClick={onCellClick}
-                    invalidMove={invalidMove}
                 />
             </div>
         </>

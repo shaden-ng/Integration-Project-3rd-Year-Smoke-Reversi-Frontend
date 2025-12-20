@@ -1,6 +1,4 @@
-export type PlayerColor = 'black' | 'white';
-
-export interface Player {
-    id: string | number;
+export type Player = {
+    id: string;
     username: string;
-}
+};

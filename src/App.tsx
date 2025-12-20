@@ -4,7 +4,6 @@ import {AboutPage} from "./pages/AboutPage.tsx";
 import {GameModePage} from "./pages/GameModePage.tsx";
 import {GamePage} from "./pages/GamePage.tsx";
 import './App.scss';
-import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 
 export default function App() {
     const BLACK_PLAYER_ID = '11111111-1111-0000-0000-000000000001';
@@ -14,11 +13,9 @@ export default function App() {
         playerBlack: { id: BLACK_PLAYER_ID, username: "AnonymousBlack" },
         playerWhite: { id: WHITE_PLAYER_ID, username: "AnonymousWhite" },
     };
-    const queryClient = new QueryClient();
 
     return (
         <div className="app-main-layout">
-            <QueryClientProvider client={queryClient}>
             <BrowserRouter>
                 <Routes>
                     <Route path="/" element={<MainMenuPage />} />
@@ -46,7 +43,6 @@ export default function App() {
                     </Route>
                 </Routes>
             </BrowserRouter>
-            </QueryClientProvider>
         </div>
     );
 }
