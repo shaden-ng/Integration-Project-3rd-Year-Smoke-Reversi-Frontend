@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { BoardContainer } from "../components/board/BoardContainer.tsx";
 import { useGame, useValidMoves, useCreateGame, useMakeMove } from "../hooks/useGame.ts";
@@ -7,6 +6,7 @@ import { extractErrorMessage } from "../utils/errorHandler.ts";
 import '../components/board/Board.scss'
 import type { Player } from "../models/Player.ts";
 import type { CellValue, Match } from "../models/Match.ts";
+import {GameEndModal} from "../components/EndGame.tsx";
 
 export function GamePage({
                              mode,
@@ -17,18 +17,32 @@ export function GamePage({
     playerBlack: Player;
     playerWhite: Player;
 }) {
-    useNavigate();
     const secondPlayer: Player = playerWhite ?? { id: crypto.randomUUID(), username: "AI" };
 
     const [gameId, setGameId] = useState<string | null>(null);
     const [invalidMoveMessage, setInvalidMoveMessage] = useState<string | null>(null);
+    const [invalidMove, setInvalidMove] = useState<{row: number, col: number} | null>(null);
+    const [showEndModal, setShowEndModal] = useState(false);
     const isInitializing = useRef(false);
 
-    const { gameDto, isGameFinished } = useGame(gameId);
+    const { gameDto } = useGame(gameId);
+
+    // Check if game is finished backend status
+    const isGameFinished = gameDto?.gameStatus !== 'IN_PROGRESS';
+
     const { validMoves } = useValidMoves(gameId, gameDto?.currentTurn, isGameFinished);
     const { createGameAsync } = useCreateGame();
     const { makeMoveAsync } = useMakeMove();
-    const [invalidMove, setInvalidMove] = useState<{row: number, col: number} | null>(null);
+
+    useEffect(() => {
+        if (isGameFinished && gameDto?.winner) {
+            // Small delay for better UX
+            const timer = setTimeout(() => {
+                setShowEndModal(true);
+            }, 1000);
+            return () => clearTimeout(timer);
+        }
+    }, [isGameFinished, gameDto?.winner]);
 
     // Initialize game
     useEffect(() => {
@@ -52,12 +66,11 @@ export function GamePage({
     }, [gameId, createGameAsync]);
 
     const handleCellClick = async (row: number, col: number) => {
-        if (!gameDto) return;
+        if (!gameDto || isGameFinished) return;
 
         const currentPlayerId = gameDto.currentTurn === 'BLACK' ? playerBlack.id : playerWhite.id;
 
         try {
-
             if (!gameId) return;
 
             await makeMoveAsync({
@@ -67,7 +80,6 @@ export function GamePage({
                 col
             });
         } catch (err: unknown) {
-
             console.error('Failed to make move:', err);
             const message = extractErrorMessage(err, 'Failed to make move');
             setInvalidMoveMessage(message);
@@ -92,7 +104,17 @@ export function GamePage({
     };
 
     if (!gameDto) {
-        return null;
+        return (
+            <div className="reversi-game-page-wrapper">
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="reversi-game-content"
+                >
+                    <p style={{ textAlign: 'center', color: '#6b7280' }}>Loading game...</p>
+                </motion.div>
+            </div>
+        );
     }
 
     const match: Match = {
@@ -100,12 +122,10 @@ export function GamePage({
         playerBlack,
         playerWhite: secondPlayer,
         boardDto: convertBoard(gameDto.boardDto.cells),
-        status: gameDto.gameStatus === 'FINISHED' ? 'Finished' : 'InProgress',
+        status: isGameFinished ? 'Finished' : 'InProgress',
         currentPlayer: gameDto.currentTurn === 'BLACK' ? 'black' : 'white',
         validMoves
     };
-
-    //const displayError = error || (moveError ? 'Failed to make move' : null);
 
     return (
         <div className="reversi-game-page-wrapper">
@@ -136,22 +156,16 @@ export function GamePage({
                         {invalidMoveMessage}
                     </motion.div>
                 )}
-
-                {isGameFinished && gameDto.winner && (
-                    <div className="winner-popup">
-                        <p className="winner-text">
-                            {gameDto.winner === 'BLACK'
-                                ? `${playerBlack.username} wins!`
-                                : gameDto.winner === 'WHITE'
-                                    ? `${secondPlayer.username} wins!`
-                                    : "It's a draw!"}
-                        </p>
-                        <p className="final-score">
-                            Final Score: {gameDto.scores.BLACK} - {gameDto.scores.WHITE}
-                        </p>
-                    </div>
-                )}
             </motion.div>
+
+            <GameEndModal
+                isOpen={showEndModal}
+                winner={gameDto.winner}
+                blackPlayer={playerBlack}
+                whitePlayer={secondPlayer}
+                blackScore={gameDto.scores.BLACK}
+                whiteScore={gameDto.scores.WHITE}
+            />
         </div>
     );
 }

@@ -16,7 +16,8 @@ export function useGame(gameId: string | null) {
         enabled: !!gameId,
         refetchInterval: (query) => {
             const data = query.state.data;
-            return data?.gameStatus === 'FINISHED' ? false : 2000;
+            // Stop polling if game is not IN_PROGRESS
+            return data?.gameStatus === 'IN_PROGRESS' ? 2000 : false;
         },
         refetchOnWindowFocus: false,
     });
@@ -26,7 +27,6 @@ export function useGame(gameId: string | null) {
         isError,
         error,
         gameDto,
-        isGameFinished: gameDto?.gameStatus === 'FINISHED',
     };
 }
 

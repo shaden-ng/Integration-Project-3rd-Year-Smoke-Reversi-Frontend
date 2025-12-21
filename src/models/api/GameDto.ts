@@ -30,5 +30,6 @@ export interface PlayerDto {
 }
 
 export type DiscColor = 'BLACK' | 'WHITE';
-export type GameStatus = 'IN_PROGRESS' | 'FINISHED';
+export type GameStatus = 'IN_PROGRESS' | 'FIRST_PLAYER_WIN' | 'SECOND_PLAYER_WIN' | 'DRAW' | 'CANCELLED';
+
 export type Winner = 'BLACK' | 'WHITE' | 'DRAW' | null;
