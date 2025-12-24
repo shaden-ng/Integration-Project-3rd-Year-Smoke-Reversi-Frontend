@@ -6,7 +6,7 @@ import { extractErrorMessage } from "../utils/errorHandler.ts";
 import '../components/board/Board.scss'
 import type { Player } from "../models/Player.ts";
 import type { CellValue, Match } from "../models/Match.ts";
-import {GameEndModal} from "../components/EndGame.tsx";
+import { EndGame } from "../components/EndGame.tsx";
 
 export function GamePage({
                              mode,
@@ -23,7 +23,11 @@ export function GamePage({
     const [invalidMoveMessage, setInvalidMoveMessage] = useState<string | null>(null);
     const [invalidMove, setInvalidMove] = useState<{row: number, col: number} | null>(null);
     const [showEndModal, setShowEndModal] = useState(false);
+    const [isPassingMove, setIsPassingMove] = useState(false);
+    const [showGiveUpConfirm, setShowGiveUpConfirm] = useState(false);
     const isInitializing = useRef(false);
+    const [forcedWinner, setForcedWinner] = useState<"BLACK" | "WHITE" | "DRAW" | null>(null);
+
 
     const { gameDto } = useGame(gameId);
 
@@ -36,7 +40,7 @@ export function GamePage({
 
     useEffect(() => {
         if (isGameFinished && gameDto?.winner) {
-            // Small delay for better UX
+            // Small delay for better user exp
             const timer = setTimeout(() => {
                 setShowEndModal(true);
             }, 1000);
@@ -92,6 +96,54 @@ export function GamePage({
         }
     };
 
+    const handlePass = async () => {
+        if (!gameDto || isGameFinished || validMoves.length > 0) return;
+
+        setIsPassingMove(true);
+        const currentPlayerId = gameDto.currentTurn === 'BLACK' ? playerBlack.id : playerWhite.id;
+
+        try {
+            if (!gameId) return;
+
+            // Make a move to any valid cell (backend will detect no moves and pass)
+            // Since there are no valid moves, we place at 0,0
+            await makeMoveAsync({
+                gameId,
+                playerId: currentPlayerId.toString(),
+                row: 0,
+                col: 0
+            });
+        } catch (err: unknown) {
+            console.error('Failed to pass:', err);
+            const message = extractErrorMessage(err, 'Failed to pass turn');
+            setInvalidMoveMessage(message);
+
+            setTimeout(() => {
+                setInvalidMoveMessage(null);
+            }, 3000);
+        } finally {
+            setIsPassingMove(false);
+        }
+    };
+
+    const handleGiveUp = () => {
+        setShowGiveUpConfirm(true);
+    };
+
+    const confirmGiveUp = () => {
+        const winnerAfterGiveUp = gameDto?.currentTurn === 'BLACK' ? 'WHITE' : 'BLACK';
+
+        setForcedWinner(winnerAfterGiveUp);
+        setShowGiveUpConfirm(false);
+        setShowEndModal(true);
+    };
+
+    const cancelGiveUp = () => {
+        setShowGiveUpConfirm(false);
+    };
+
+
+
     // Convert backend board to frontend format
     const convertBoard = (backendCells: string[][]): CellValue[][] => {
         return backendCells.map((row) =>
@@ -144,6 +196,9 @@ export function GamePage({
                     currentValidMoves={validMoves}
                     invalidMove={invalidMove}
                     onCellClick={handleCellClick}
+                    onPass={handlePass}
+                    onGiveUp={handleGiveUp}
+                    isPassingMove={isPassingMove}
                 />
 
                 {invalidMoveMessage && (
@@ -158,9 +213,49 @@ export function GamePage({
                 )}
             </motion.div>
 
-            <GameEndModal
+            {/* Give up*/}
+            {showGiveUpConfirm && (
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="game-end-overlay"
+                    onClick={cancelGiveUp}
+                >
+                    <motion.div
+                        initial={{ scale: 0.8, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        className="game-end-modal"
+                        onClick={(e) => e.stopPropagation()}
+                        style={{ maxWidth: '400px' }}
+                    >
+                        <h2 style={{ marginBottom: '1rem', fontSize: '1.5rem', color: '#1f2937' }}>
+                            Give Up?
+                        </h2>
+                        <p style={{ marginBottom: '1.5rem', color: '#6b7280' }}>
+                            Are you sure you want to give up? This will end the game.
+                        </p>
+                        <div className="action-buttons">
+                            <button
+                                onClick={cancelGiveUp}
+                                className="action-button secondary"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={confirmGiveUp}
+                                className="action-button primary"
+                                style={{ background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)' }}
+                            >
+                                Give Up
+                            </button>
+                        </div>
+                    </motion.div>
+                </motion.div>
+            )}
+
+            <EndGame
                 isOpen={showEndModal}
-                winner={gameDto.winner}
+                winner={forcedWinner || gameDto.winner}
                 blackPlayer={playerBlack}
                 whitePlayer={secondPlayer}
                 blackScore={gameDto.scores.BLACK}

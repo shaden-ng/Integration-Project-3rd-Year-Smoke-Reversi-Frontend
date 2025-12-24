@@ -12,13 +12,13 @@ interface GameEndModalProps {
     whiteScore: number;
 }
 
-export function GameEndModal({
+export function EndGame({
                                  isOpen,
                                  winner,
                                  blackPlayer,
                                  whitePlayer,
                                  blackScore,
-                                 whiteScore,
+                                 whiteScore
                              }: GameEndModalProps) {
     if (!isOpen || !winner) return null;
 
@@ -114,6 +114,14 @@ export function GameEndModal({
                             Won by {Math.abs(winnerScore - loserScore)} points
                         </motion.p>
                     )}
+
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.7 }}
+                        className="action-buttons"
+                    >
+                    </motion.div>
                 </motion.div>
             </motion.div>
         </AnimatePresence>
