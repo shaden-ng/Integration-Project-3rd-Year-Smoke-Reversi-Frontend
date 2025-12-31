@@ -1,12 +1,13 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { BoardContainer } from "../components/board/BoardContainer.tsx";
-import { useGame, useValidMoves, useCreateGame, useMakeMove } from "../hooks/useGame.ts";
+import { useGame, useValidMoves, useMakeMove } from "../hooks/useGame.ts";
 import { extractErrorMessage } from "../utils/errorHandler.ts";
 import '../components/board/Board.scss'
 import type { Player } from "../models/Player.ts";
 import type { CellValue, Match } from "../models/Match.ts";
 import { EndGame } from "../components/EndGame.tsx";
+import {useParams} from "react-router";
 
 export function GamePage({
                              mode,
@@ -17,26 +18,20 @@ export function GamePage({
     playerBlack: Player;
     playerWhite: Player;
 }) {
-    const secondPlayer: Player = playerWhite ?? { id: crypto.randomUUID(), username: "AI" };
+    const { gameInstanceId } = useParams<{ gameInstanceId: string }>();
+    const { gameDto } = useGame(gameInstanceId!);
 
-    const [gameId, setGameId] = useState<string | null>(null);
+    // const secondPlayer: Player = playerWhite ?? { id: crypto.randomUUID(), username: "AI" };
+
     const [invalidMoveMessage, setInvalidMoveMessage] = useState<string | null>(null);
     const [invalidMove, setInvalidMove] = useState<{row: number, col: number} | null>(null);
     const [showEndModal, setShowEndModal] = useState(false);
     const [isPassingMove, setIsPassingMove] = useState(false);
     const [showGiveUpConfirm, setShowGiveUpConfirm] = useState(false);
-    const isInitializing = useRef(false);
     const [forcedWinner, setForcedWinner] = useState<"BLACK" | "WHITE" | "DRAW" | null>(null);
-
-
-    const { gameDto } = useGame(gameId);
-
-    // Check if game is finished backend status
-    const isGameFinished = gameDto?.gameStatus !== 'IN_PROGRESS';
-
-    const { validMoves } = useValidMoves(gameId, gameDto?.currentTurn, isGameFinished);
-    const { createGameAsync } = useCreateGame();
     const { makeMoveAsync } = useMakeMove();
+    const isGameFinished = gameDto?.gameStatus !== 'IN_PROGRESS';
+    const { validMoves } = useValidMoves(gameDto?.gameId, gameDto?.currentTurn, isGameFinished);
 
     useEffect(() => {
         if (isGameFinished && gameDto?.winner) {
@@ -48,26 +43,19 @@ export function GamePage({
         }
     }, [isGameFinished, gameDto?.winner]);
 
-    // Initialize game
-    useEffect(() => {
-        if (gameId || isInitializing.current) return;
-
-        isInitializing.current = true;
-
-        const initializeGame = async () => {
-            try {
-                const response = await createGameAsync();
-                if (response.gameId) {
-                    setGameId(response.gameId);
-                }
-            } catch (err) {
-                console.error('Failed to create game:', err);
-                isInitializing.current = false;
-            }
-        };
-
-        initializeGame();
-    }, [gameId, createGameAsync]);
+    if (!gameDto) {
+        return (
+            <div className="reversi-game-page-wrapper">
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="reversi-game-content"
+                >
+                    <p style={{ textAlign: 'center', color: '#6b7280' }}>Loading game...</p>
+                </motion.div>
+            </div>
+        );
+    }
 
     const handleCellClick = async (row: number, col: number) => {
         if (!gameDto || isGameFinished) return;
@@ -75,10 +63,10 @@ export function GamePage({
         const currentPlayerId = gameDto.currentTurn === 'BLACK' ? playerBlack.id : playerWhite.id;
 
         try {
-            if (!gameId) return;
+            if (!gameDto.gameId) return;
 
             await makeMoveAsync({
-                gameId,
+                gameId: gameDto.gameId,
                 playerId: currentPlayerId.toString(),
                 row,
                 col
@@ -103,12 +91,12 @@ export function GamePage({
         const currentPlayerId = gameDto.currentTurn === 'BLACK' ? playerBlack.id : playerWhite.id;
 
         try {
-            if (!gameId) return;
+            if (!gameDto.gameId) return;
 
             // Make a move to any valid cell (backend will detect no moves and pass)
             // Since there are no valid moves, we place at 0,0
             await makeMoveAsync({
-                gameId,
+                gameId: gameDto.gameId,
                 playerId: currentPlayerId.toString(),
                 row: 0,
                 col: 0
@@ -131,7 +119,7 @@ export function GamePage({
     };
 
     const confirmGiveUp = () => {
-        const winnerAfterGiveUp = gameDto?.currentTurn === 'BLACK' ? 'WHITE' : 'BLACK';
+        const winnerAfterGiveUp = gameDto.currentTurn === 'BLACK' ? 'WHITE' : 'BLACK';
 
         setForcedWinner(winnerAfterGiveUp);
         setShowGiveUpConfirm(false);
@@ -141,8 +129,6 @@ export function GamePage({
     const cancelGiveUp = () => {
         setShowGiveUpConfirm(false);
     };
-
-
 
     // Convert backend board to frontend format
     const convertBoard = (backendCells: string[][]): CellValue[][] => {
@@ -155,24 +141,10 @@ export function GamePage({
         );
     };
 
-    if (!gameDto) {
-        return (
-            <div className="reversi-game-page-wrapper">
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="reversi-game-content"
-                >
-                    <p style={{ textAlign: 'center', color: '#6b7280' }}>Loading game...</p>
-                </motion.div>
-            </div>
-        );
-    }
-
     const match: Match = {
-        id: gameId!,
+        id: gameDto.gameId,
         playerBlack,
-        playerWhite: secondPlayer,
+        playerWhite,
         boardDto: convertBoard(gameDto.boardDto.cells),
         status: isGameFinished ? 'Finished' : 'InProgress',
         currentPlayer: gameDto.currentTurn === 'BLACK' ? 'black' : 'white',
@@ -190,7 +162,7 @@ export function GamePage({
                     mode={mode}
                     match={match}
                     playerBlack={playerBlack}
-                    playerWhite={secondPlayer}
+                    playerWhite={playerWhite}
                     blackCount={gameDto.scores.BLACK}
                     whiteCount={gameDto.scores.WHITE}
                     currentValidMoves={validMoves}
@@ -257,7 +229,7 @@ export function GamePage({
                 isOpen={showEndModal}
                 winner={forcedWinner || gameDto.winner}
                 blackPlayer={playerBlack}
-                whitePlayer={secondPlayer}
+                whitePlayer={playerWhite}
                 blackScore={gameDto.scores.BLACK}
                 whiteScore={gameDto.scores.WHITE}
             />

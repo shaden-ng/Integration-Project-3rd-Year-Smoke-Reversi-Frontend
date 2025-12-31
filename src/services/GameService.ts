@@ -5,7 +5,12 @@ import type { MakeMoveRequest } from "../models/api/MakeMoveRequest";
 
 axios.defaults.baseURL = '/api';
 
-export async function createGame(): Promise<CreateGameResponse> {
+export async function createGame() {
+    const { data: newGame } = await axios.post<GameDto>('/games');
+    return newGame;
+}
+
+export async function createGameAgainstAI(): Promise<CreateGameResponse> {
     const { data } = await axios.post<CreateGameResponse>('/games');
     return data;
 }

@@ -1,17 +1,16 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import * as GameService from "../services/GameService";
 import type { GameDto, DiscColor } from "../models/api/GameDto";
-import type { CreateGameResponse } from "../models/api/CreateGameResponse";
 import type { MakeMoveParams } from "../models/MakeMoveParams";
 import type { ValidMovesTuple } from "../models/utils";
+import {createGame, getGame, getValidMoves, makeMove} from "../services/GameService";
 
 // Query hook for game state with auto-polling
-export function useGame(gameId: string | null) {
+export function useGame(gameId: string) {
     const { isLoading, isError, error, data: gameDto } = useQuery<GameDto, Error>({
         queryKey: ["reversiGame", gameId],
         queryFn: async () => {
             if (!gameId) throw new Error("No game ID provided");
-            return await GameService.getGame(gameId);
+            return await getGame(gameId);
         },
         enabled: !!gameId,
         refetchInterval: (query) => {
@@ -31,12 +30,12 @@ export function useGame(gameId: string | null) {
 }
 
 // Query hook for valid moves
-export function useValidMoves(gameId: string | null, currentTurn: DiscColor | undefined, isGameFinished?: boolean) {
+export function useValidMoves(gameId?: string, currentTurn?: DiscColor, isGameFinished?: boolean) {
     const { isLoading, isError, data: validMoves } = useQuery<ValidMovesTuple[], Error>({
         queryKey: ["validMoves", gameId, currentTurn],
         queryFn: async () => {
             if (!gameId || !currentTurn) return [];
-            const moves = await GameService.getValidMoves(gameId, currentTurn);
+            const moves = await getValidMoves(gameId, currentTurn);
             return moves.map((move) => [move[0], move[1]] as ValidMovesTuple);
         },
         enabled: !!gameId && !isGameFinished && !!currentTurn,
@@ -54,12 +53,10 @@ export function useValidMoves(gameId: string | null, currentTurn: DiscColor | un
 export function useCreateGame() {
     const queryClient = useQueryClient();
 
-    const { mutate, mutateAsync, isPending, isError, error } = useMutation<CreateGameResponse, Error>({
-        mutationFn: () => GameService.createGame(),
+    const { mutate, mutateAsync, isPending, isError, error } = useMutation<GameDto, Error>({
+        mutationFn: () => createGame(),
         onSuccess: (data) => {
-            if (data.gameId) {
-                queryClient.invalidateQueries({ queryKey: ["reversiGame", data.gameId] });
-            }
+            queryClient.invalidateQueries({ queryKey: ["reversiGame", data.gameId] });
         },
     });
 
@@ -78,7 +75,7 @@ export function useMakeMove() {
 
     const { mutate, mutateAsync, isPending, isError, error } = useMutation<void, Error, MakeMoveParams>({
         mutationFn: ({ gameId, playerId, row, col }) =>
-            GameService.makeMove(gameId, playerId, row, col),
+            makeMove(gameId, playerId, row, col),
         onSuccess: (_, variables) => {
             queryClient.invalidateQueries({ queryKey: ["reversiGame", variables.gameId] });
             queryClient.invalidateQueries({ queryKey: ["validMoves", variables.gameId] });
