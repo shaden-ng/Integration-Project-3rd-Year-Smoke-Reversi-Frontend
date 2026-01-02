@@ -7,7 +7,7 @@ import {addAccessTokenToAuthHeader, removeAccessTokenFromAuthHeader} from "../se
 const keycloakConfig = {
     url: import.meta.env.VITE_KC_URL || 'http://localhost:8180',
     realm: import.meta.env.VITE_KC_REALM || 'smoke',
-    clientId: import.meta.env.VITE_KC_CLIENT_ID || 'tictactoe',
+    clientId: import.meta.env.VITE_KC_CLIENT_ID || 'reversi',
 };
 
 const keycloak = new Keycloak(keycloakConfig);
@@ -20,7 +20,9 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
         keycloak.init({
             onLoad: 'check-sso',
             checkLoginIframe: false,
-            pkceMethod: 'S256'
+            pkceMethod: 'S256',
+            // redirectUri: 'http://localhost:5175/',
+
         }).then((authenticated) => {
             if (authenticated && keycloak.tokenParsed) {
 
@@ -32,7 +34,7 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
                              keycloak.tokenParsed.given_name ||
                              'Player',
                 };
-
+                console.log(keycloak.token);
                 setUser(authenticatedUser);
                 setIsLoading(false);
             } else {

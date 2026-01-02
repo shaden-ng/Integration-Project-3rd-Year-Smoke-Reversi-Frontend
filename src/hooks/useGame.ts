@@ -10,7 +10,7 @@ export function useGame(gameId: string) {
         queryKey: ["reversiGame", gameId],
         queryFn: async () => {
             if (!gameId) throw new Error("No game ID provided");
-            return await getGame(gameId);
+            return getGame(gameId);
         },
         enabled: !!gameId,
         refetchInterval: (query) => {

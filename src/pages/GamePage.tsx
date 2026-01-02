@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import {useState, useEffect, useContext} from 'react';
 import { motion } from 'framer-motion';
 import { BoardContainer } from "../components/board/BoardContainer.tsx";
 import { useGame, useValidMoves, useMakeMove } from "../hooks/useGame.ts";
@@ -8,20 +8,21 @@ import type { Player } from "../models/Player.ts";
 import type { CellValue, Match } from "../models/Match.ts";
 import { EndGame } from "../components/EndGame.tsx";
 import {useParams} from "react-router";
+import {UserContext} from "../context/UserContext.ts";
 
 export function GamePage({
                              mode,
-                             playerBlack,
-                             playerWhite
+                             playerBlack: propPlayerBlack,
+                             playerWhite: propPlayerWhite
                          }: {
     mode: 'player' | 'ai';
-    playerBlack: Player;
-    playerWhite: Player;
+    playerBlack?: Player;
+    playerWhite?: Player;
 }) {
+    const { user } = useContext(UserContext);
     const { gameInstanceId } = useParams<{ gameInstanceId: string }>();
     const { gameDto } = useGame(gameInstanceId!);
 
-    // const secondPlayer: Player = playerWhite ?? { id: crypto.randomUUID(), username: "AI" };
 
     const [invalidMoveMessage, setInvalidMoveMessage] = useState<string | null>(null);
     const [invalidMove, setInvalidMove] = useState<{row: number, col: number} | null>(null);
@@ -57,8 +58,35 @@ export function GamePage({
         );
     }
 
+    // Use props if provided, otherwise get from gameDto
+    const playerBlack: Player = propPlayerBlack || {
+        id: gameDto.blackPlayer.playerId,
+        username: gameDto.blackPlayer.userName
+    };
+
+    const playerWhite: Player = propPlayerWhite || {
+        id: gameDto.whitePlayer.playerId,
+        username: gameDto.whitePlayer.userName
+    };
+
+    const isCurrentUsersTurn =
+        user &&
+        ((gameDto.currentTurn === 'BLACK' && playerBlack.id === user.id) ||
+            (gameDto.currentTurn === 'WHITE' && playerWhite.id === user.id));
+
     const handleCellClick = async (row: number, col: number) => {
         if (!gameDto || isGameFinished) return;
+
+        if (!isCurrentUsersTurn) {
+            setInvalidMoveMessage("It's not your turn");
+            setInvalidMove({ row, col });
+
+            setTimeout(() => {
+                setInvalidMoveMessage(null);
+                setInvalidMove(null);
+            }, 3000);
+            return;
+        }
 
         const currentPlayerId = gameDto.currentTurn === 'BLACK' ? playerBlack.id : playerWhite.id;
 
@@ -86,6 +114,15 @@ export function GamePage({
 
     const handlePass = async () => {
         if (!gameDto || isGameFinished || validMoves.length > 0) return;
+
+        if (!isCurrentUsersTurn) {
+            setInvalidMoveMessage("It's not your turn");
+            setTimeout(() => {
+                setInvalidMoveMessage(null);
+                setInvalidMove(null);
+            }, 3000);
+            return;
+        }
 
         setIsPassingMove(true);
         const currentPlayerId = gameDto.currentTurn === 'BLACK' ? playerBlack.id : playerWhite.id;
