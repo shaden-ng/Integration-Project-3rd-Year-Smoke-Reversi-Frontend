@@ -1,51 +1,74 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import {BrowserRouter, Route, Routes} from 'react-router-dom';
 import {MainMenuPage} from "./pages/MainMenuPage.tsx";
 import {AboutPage} from "./pages/AboutPage.tsx";
 import {GameModePage} from "./pages/GameModePage.tsx";
 import {GamePage} from "./pages/GamePage.tsx";
 import './App.scss';
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
+import {useContext} from "react";
+import {UserContext} from "./context/UserContext.ts";
+import {UserContextProvider} from "./context/UserContextProvider.tsx";
+import {MatchPage} from "./pages/MatchPage.tsx";
+
+const queryClient = new QueryClient();
 
 export default function App() {
-    const BLACK_PLAYER_ID = '11111111-1111-0000-0000-000000000001';
-    const WHITE_PLAYER_ID = '22222222-2222-0000-0000-000000000002';
+    return (
+        <QueryClientProvider client={queryClient}>
+            <BrowserRouter>
+                <UserContextProvider>
+                    <AppContent/>
+                </UserContextProvider>
+            </BrowserRouter>
+        </QueryClientProvider>
+    );
+}
 
-    const demoMatch = {
-        playerBlack: { id: BLACK_PLAYER_ID, username: "AnonymousBlack" },
-        playerWhite: { id: WHITE_PLAYER_ID, username: "AnonymousWhite" },
+function AppContent() {
+    const standaloneMatch = {
+        playerBlack: { id: '11111111-1111-0000-0000-000000000001', username: "AnonymousBlack" },
+        playerWhite: { id: '22222222-2222-0000-0000-000000000002', username: "AnonymousWhite" },
     };
-    const queryClient = new QueryClient();
+
+    const {user} = useContext(UserContext);
+
+    if (!user) {
+        return <p>Logging in</p>;
+    }
 
     return (
         <div className="app-main-layout">
             <QueryClientProvider client={queryClient}>
-            <BrowserRouter>
                 <Routes>
-                    <Route path="/" element={<MainMenuPage />} />
-                    <Route path="/about" element={<AboutPage />} />
-                    <Route path="/game-mode" element={<GameModePage />}>
+                    <Route path="/" element={<MainMenuPage/>}/>
+                    <Route path="/about" element={<AboutPage/>}/>
+                    <Route path="/game-mode" element={<GameModePage/>}>
                         <Route
-                            path="game-vs-player"
+                            path="game-vs-player/:gameInstanceId"
                             element={
                                 <GamePage
                                     mode="player"
-                                    playerBlack={demoMatch.playerBlack}
-                                    playerWhite={demoMatch.playerWhite}
+                                    playerBlack={standaloneMatch.playerBlack}
+                                    playerWhite={standaloneMatch.playerWhite}
                                 />
                             }
                         />
                         <Route
-                            path="game-vs-ai"
+                            path="game-vs-ai/:gameInstanceId"
                             element={
                                 <GamePage
                                     mode="ai"
-                                    playerBlack={demoMatch.playerBlack}
+                                    playerBlack={user} //might need refactoring for platform integration
+                                    playerWhite={standaloneMatch.playerWhite}
                                 />
                             }
                         />
                     </Route>
+                    <Route
+                        path="/play/:gameInstanceId"
+                        element={<MatchPage/>}
+                    />
                 </Routes>
-            </BrowserRouter>
             </QueryClientProvider>
         </div>
     );
