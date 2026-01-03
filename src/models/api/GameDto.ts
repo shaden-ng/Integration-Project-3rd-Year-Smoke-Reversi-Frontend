@@ -27,6 +27,7 @@ export interface PlayerDto {
     playerId: string;
     userName: string;
     disc: DiscColor;
+    isAi: boolean;
 }
 
 export type DiscColor = 'BLACK' | 'WHITE';
