@@ -1,8 +1,8 @@
-import { Board } from "./Board.tsx";
+import {Board} from "./Board.tsx";
 import type {Player} from "../../models/Player.ts";
 import type {Match} from "../../models/Match.ts";
-import { SkipForward } from "lucide-react";
-import { Button } from "@mui/material"
+import {SkipForward} from "lucide-react";
+import {Button} from "@mui/material"
 
 interface ReversiBoardContainerProps {
     mode: 'player' | 'ai';
@@ -16,21 +16,23 @@ interface ReversiBoardContainerProps {
     onCellClick: (row: number, col: number) => void;
     onPass: () => void;
     isPassingMove: boolean;
+    isCurrentUsersTurn: boolean | null;
 }
 
 function BoardContainer({
-                                   mode,
-                                   match,
-                                   playerBlack,
-                                   playerWhite,
-                                   blackCount,
-                                   whiteCount,
-                                   currentValidMoves,
-                                   onCellClick,
-                                   invalidMove,
-                                   onPass,
-                                   isPassingMove
-                               }: ReversiBoardContainerProps) {
+                            mode,
+                            match,
+                            playerBlack,
+                            playerWhite,
+                            blackCount,
+                            whiteCount,
+                            currentValidMoves,
+                            onCellClick,
+                            invalidMove,
+                            onPass,
+                            isPassingMove,
+                            isCurrentUsersTurn
+                        }: ReversiBoardContainerProps) {
 
     const modeLabel = mode === 'player' ? 'Player vs Player' : 'Player vs AI';
     const hasNoValidMoves = currentValidMoves.length === 0;
@@ -62,7 +64,7 @@ function BoardContainer({
                 />
             </div>
 
-            {hasNoValidMoves && (
+            {hasNoValidMoves && isCurrentUsersTurn &&(
                 <div className="no-moves-alert">
                     <p>No valid moves available. You must pass your turn.</p>
                 </div>
@@ -71,10 +73,10 @@ function BoardContainer({
             <div className="game-actions">
                 <Button
                     onClick={onPass}
-                    disabled={!hasNoValidMoves || isPassingMove}
+                    disabled={!hasNoValidMoves || isPassingMove || !isCurrentUsersTurn}
                     variant="contained"
                     sx={{
-                        backgroundColor: hasNoValidMoves ? '#27ae60' : '#9ca3af',
+                        backgroundColor: (hasNoValidMoves  && isCurrentUsersTurn) ? '#27ae60' : '#9ca3af',
                         color: '#ffffff',
                         fontWeight: 600,
                         fontSize: '0.95rem',
@@ -84,18 +86,18 @@ function BoardContainer({
                         transition: 'all 0.2s ease',
                         cursor: hasNoValidMoves && !isPassingMove ? 'pointer' : 'not-allowed',
                         '&:hover': {
-                            backgroundColor: hasNoValidMoves && !isPassingMove ? '#065841' : '#9ca3af',
-                            transform: hasNoValidMoves && !isPassingMove ? 'translateY(-2px)' : 'none',
-                            boxShadow: hasNoValidMoves && !isPassingMove ? '0 4px 12px rgba(22, 163, 74, 0.3)' : 'none',
+                            backgroundColor: (hasNoValidMoves && isCurrentUsersTurn && !isPassingMove) ? '#065841' : '#9ca3af',
+                            transform: (hasNoValidMoves && isCurrentUsersTurn && !isPassingMove) ? 'translateY(-2px)' : 'none',
+                            boxShadow: (hasNoValidMoves && isCurrentUsersTurn && !isPassingMove) ? '0 4px 12px rgba(22, 163, 74, 0.3)' : 'none',
                         },
                         '&:disabled': {
                             backgroundColor: '#9ca3af',
                             color: '#ffffff',
                         }
                     }}
-                    title={hasNoValidMoves ? "Pass your turn" : "Can only pass when no moves available"}
+                    title={isCurrentUsersTurn ? (hasNoValidMoves ? "Pass your turn" : "Can only pass when no moves available") : "It's not your turn"}
                 >
-                    <SkipForward size={20} />
+                    <SkipForward size={20}/>
                     {isPassingMove ? 'Passing...' : 'Pass Turn'}
                 </Button>
             </div>

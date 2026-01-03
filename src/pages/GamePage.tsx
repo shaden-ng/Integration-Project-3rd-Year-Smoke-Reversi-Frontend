@@ -184,11 +184,12 @@ export function GamePage({
                     playerWhite={playerWhite}
                     blackCount={gameDto.scores.BLACK}
                     whiteCount={gameDto.scores.WHITE}
-                    currentValidMoves={validMoves}
+                    currentValidMoves={isCurrentUsersTurn ? validMoves : []}
                     invalidMove={invalidMove}
                     onCellClick={handleCellClick}
                     onPass={handlePass}
                     isPassingMove={isPassingMove}
+                    isCurrentUsersTurn={isCurrentUsersTurn}
                 />
 
                 {invalidMoveMessage && (
