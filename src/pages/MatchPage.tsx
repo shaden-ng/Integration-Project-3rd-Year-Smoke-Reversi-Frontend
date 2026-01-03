@@ -5,7 +5,7 @@ import {useContext} from "react";
 import {UserContext} from "../context/UserContext.ts";
 import {GamePage} from "./GamePage.tsx";
 
-export function MatchPage({mode}: { mode: 'player' | 'ai';} ){
+export function MatchPage(){
     const { user, isLoading: userLoading } = useContext(UserContext);
     const { gameInstanceId } = useParams<{ gameInstanceId: string }>();
     const { gameDto, isLoading: gameLoading } = useGame(gameInstanceId!);
@@ -30,6 +30,11 @@ export function MatchPage({mode}: { mode: 'player' | 'ai';} ){
         return (<p>You are not part of this game</p>);
     }
 
-    // Game page will get players from gameDto automatically via useGame hook
-    return <GamePage mode={mode} />;
+    const hasAiPLayer = (gameDto.blackPlayer.isAi) || (gameDto.whitePlayer.isAi);
+
+    if (hasAiPLayer){
+        return <GamePage mode={"ai"} />;
+    }
+
+    return <GamePage mode={"player"} />;
 }

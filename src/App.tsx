@@ -66,7 +66,7 @@ function AppContent() {
                     </Route>
                     <Route
                         path="/play/:gameInstanceId"
-                        element={<MatchPage mode="player"/>}
+                        element={<MatchPage/>}
                     />
                 </Routes>
             </QueryClientProvider>

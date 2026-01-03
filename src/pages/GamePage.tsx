@@ -1,7 +1,7 @@
-import {useState, useEffect, useContext} from 'react';
+import {useState, useEffect, useContext, useMemo} from 'react';
 import { motion } from 'framer-motion';
 import BoardContainer from "../components/board/BoardContainer.tsx";
-import { useGame, useValidMoves, useMakeMove } from "../hooks/useGame.ts";
+import {useGame, useValidMoves, useMakeMove, useMakeAiMove} from "../hooks/useGame.ts";
 import { extractErrorMessage } from "../utils/errorHandler.ts";
 import '../components/board/Board.scss'
 import type { Player } from "../models/Player.ts";
@@ -29,8 +29,18 @@ export function GamePage({
     const [showEndModal, setShowEndModal] = useState(false);
     const [isPassingMove, setIsPassingMove] = useState(false);
     const { makeMoveAsync } = useMakeMove();
+    const { makeAiMoveAsync } = useMakeAiMove();
     const isGameFinished = gameDto?.gameStatus !== 'IN_PROGRESS';
     const { validMoves } = useValidMoves(gameDto?.gameId, gameDto?.currentTurn, isGameFinished);
+
+    // Memoize gameDto properties to prevent unnecessary effect triggers
+    const gameDtoState = useMemo(() => ({
+        gameId: gameDto?.gameId,
+        currentTurn: gameDto?.currentTurn,
+        winner: gameDto?.winner,
+        blackPlayerIsAi: gameDto?.blackPlayer.isAi,
+        whitePlayerIsAi: gameDto?.whitePlayer.isAi,
+    }), [gameDto?.gameId, gameDto?.currentTurn, gameDto?.winner, gameDto?.blackPlayer.isAi, gameDto?.whitePlayer.isAi]);
 
     useEffect(() => {
         if (isGameFinished && gameDto?.winner) {
@@ -41,6 +51,28 @@ export function GamePage({
             return () => clearTimeout(timer);
         }
     }, [isGameFinished, gameDto?.winner]);
+
+    useEffect(() => {
+        if (!gameDto || isGameFinished || mode !== 'ai') return;
+
+        const isCurrentPlayerAi =
+            (gameDto.currentTurn === 'BLACK' && gameDto.blackPlayer.isAi) ||
+            (gameDto.currentTurn === 'WHITE' && gameDto.whitePlayer.isAi);
+
+        if (isCurrentPlayerAi) {
+            // Small delay for better UX
+            const timer = setTimeout(() => {
+                makeAiMoveAsync(gameDto.gameId).catch((err) => {
+                    console.error('AI move failed:', err);
+                    const message = extractErrorMessage(err, 'AI move failed');
+                    setInvalidMoveMessage(message);
+                    setTimeout(() => setInvalidMoveMessage(null), 3000);
+                });
+            }, 1000);
+
+            return () => clearTimeout(timer);
+        }
+    }, [gameDto, gameDtoState, isGameFinished, mode, makeAiMoveAsync]);
 
     if (!gameDto) {
         return (
@@ -55,6 +87,8 @@ export function GamePage({
             </div>
         );
     }
+
+    console.log(mode);
 
     // Use props if provided, otherwise get from gameDto
     const playerBlack: Player = propPlayerBlack || {
@@ -83,11 +117,11 @@ export function GamePage({
                 setInvalidMoveMessage(null);
                 setInvalidMove(null);
             }, 3000);
+
             return;
         }
 
         const currentPlayerId = gameDto.currentTurn === 'BLACK' ? playerBlack.id : playerWhite.id;
-
         try {
             if (!gameDto.gameId) return;
 
@@ -97,6 +131,7 @@ export function GamePage({
                 row,
                 col
             });
+
         } catch (err: unknown) {
             console.error('Failed to make move:', err);
             const message = extractErrorMessage(err, 'Failed to make move');

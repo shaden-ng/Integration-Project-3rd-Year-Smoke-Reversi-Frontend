@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { GameDto, DiscColor } from "../models/api/GameDto";
 import type { MakeMoveParams } from "../models/MakeMoveParams";
 import type { ValidMovesTuple } from "../models/utils";
-import {createGame, getGame, getValidMoves, makeMove} from "../services/GameService";
+import {createGame, getGame, getValidMoves, makeAiMove, makeMove} from "../services/GameService";
 
 // Query hook for game state with auto-polling
 export function useGame(gameId: string) {
@@ -85,6 +85,27 @@ export function useMakeMove() {
     return {
         makeMoveMutation: mutate,
         makeMoveAsync: mutateAsync,
+        isPending,
+        isError,
+        error,
+    };
+}
+
+// Mutation hook for making an ai move
+export function useMakeAiMove() {
+    const queryClient = useQueryClient();
+
+    const { mutate, mutateAsync, isPending, isError, error } = useMutation<void, Error, string>({
+        mutationFn: (gameId) => makeAiMove(gameId),
+        onSuccess: (_, gameId) => {
+            queryClient.invalidateQueries({ queryKey: ["reversiGame", gameId] });
+            queryClient.invalidateQueries({ queryKey: ["validMoves", gameId] });
+        },
+    });
+
+    return {
+        makeAiMoveMutation: mutate,
+        makeAiMoveAsync: mutateAsync,
         isPending,
         isError,
         error,
