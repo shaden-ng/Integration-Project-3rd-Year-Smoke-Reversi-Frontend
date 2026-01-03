@@ -1,7 +1,8 @@
 import { Board } from "./Board.tsx";
 import type {Player} from "../../models/Player.ts";
 import type {Match} from "../../models/Match.ts";
-import { Flag, SkipForward } from "lucide-react";
+import { SkipForward } from "lucide-react";
+import { Button } from "@mui/material"
 
 interface ReversiBoardContainerProps {
     mode: 'player' | 'ai';
@@ -14,11 +15,10 @@ interface ReversiBoardContainerProps {
     invalidMove?: { row: number; col: number } | null;
     onCellClick: (row: number, col: number) => void;
     onPass: () => void;
-    onGiveUp: () => void;
     isPassingMove: boolean;
 }
 
-export function BoardContainer({
+function BoardContainer({
                                    mode,
                                    match,
                                    playerBlack,
@@ -29,7 +29,6 @@ export function BoardContainer({
                                    onCellClick,
                                    invalidMove,
                                    onPass,
-                                   onGiveUp,
                                    isPassingMove
                                }: ReversiBoardContainerProps) {
 
@@ -70,24 +69,38 @@ export function BoardContainer({
             )}
 
             <div className="game-actions">
-                <button
+                <Button
                     onClick={onPass}
                     disabled={!hasNoValidMoves || isPassingMove}
-                    className={`action-btn pass-btn ${!hasNoValidMoves ? 'disabled' : ''}`}
+                    variant="contained"
+                    sx={{
+                        backgroundColor: hasNoValidMoves ? '#27ae60' : '#9ca3af',
+                        color: '#ffffff',
+                        fontWeight: 600,
+                        fontSize: '0.95rem',
+                        borderRadius: '0.5rem',
+                        textTransform: 'none',
+                        gap: '0.5rem',
+                        transition: 'all 0.2s ease',
+                        cursor: hasNoValidMoves && !isPassingMove ? 'pointer' : 'not-allowed',
+                        '&:hover': {
+                            backgroundColor: hasNoValidMoves && !isPassingMove ? '#065841' : '#9ca3af',
+                            transform: hasNoValidMoves && !isPassingMove ? 'translateY(-2px)' : 'none',
+                            boxShadow: hasNoValidMoves && !isPassingMove ? '0 4px 12px rgba(22, 163, 74, 0.3)' : 'none',
+                        },
+                        '&:disabled': {
+                            backgroundColor: '#9ca3af',
+                            color: '#ffffff',
+                        }
+                    }}
                     title={hasNoValidMoves ? "Pass your turn" : "Can only pass when no moves available"}
                 >
                     <SkipForward size={20} />
                     {isPassingMove ? 'Passing...' : 'Pass Turn'}
-                </button>
-
-                <button
-                    onClick={onGiveUp}
-                    className="action-btn give-up-btn"
-                >
-                    <Flag size={20} />
-                    Give Up
-                </button>
+                </Button>
             </div>
         </>
     );
 }
+
+export default BoardContainer

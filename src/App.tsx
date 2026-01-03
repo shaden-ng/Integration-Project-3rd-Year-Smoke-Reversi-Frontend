@@ -58,7 +58,7 @@ function AppContent() {
                             element={
                                 <GamePage
                                     mode="ai"
-                                    playerBlack={standaloneMatch.playerBlack} //might need refactoring for platform integration
+                                    playerBlack={user} //might need refactoring for platform integration
                                     playerWhite={standaloneMatch.playerWhite}
                                 />
                             }

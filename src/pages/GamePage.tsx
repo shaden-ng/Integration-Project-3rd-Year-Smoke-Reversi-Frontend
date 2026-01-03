@@ -1,6 +1,6 @@
 import {useState, useEffect, useContext} from 'react';
 import { motion } from 'framer-motion';
-import { BoardContainer } from "../components/board/BoardContainer.tsx";
+import BoardContainer from "../components/board/BoardContainer.tsx";
 import { useGame, useValidMoves, useMakeMove } from "../hooks/useGame.ts";
 import { extractErrorMessage } from "../utils/errorHandler.ts";
 import '../components/board/Board.scss'
@@ -28,8 +28,6 @@ export function GamePage({
     const [invalidMove, setInvalidMove] = useState<{row: number, col: number} | null>(null);
     const [showEndModal, setShowEndModal] = useState(false);
     const [isPassingMove, setIsPassingMove] = useState(false);
-    const [showGiveUpConfirm, setShowGiveUpConfirm] = useState(false);
-    const [forcedWinner, setForcedWinner] = useState<"BLACK" | "WHITE" | "DRAW" | null>(null);
     const { makeMoveAsync } = useMakeMove();
     const isGameFinished = gameDto?.gameStatus !== 'IN_PROGRESS';
     const { validMoves } = useValidMoves(gameDto?.gameId, gameDto?.currentTurn, isGameFinished);
@@ -151,22 +149,6 @@ export function GamePage({
         }
     };
 
-    const handleGiveUp = () => {
-        setShowGiveUpConfirm(true);
-    };
-
-    const confirmGiveUp = () => {
-        const winnerAfterGiveUp = gameDto.currentTurn === 'BLACK' ? 'WHITE' : 'BLACK';
-
-        setForcedWinner(winnerAfterGiveUp);
-        setShowGiveUpConfirm(false);
-        setShowEndModal(true);
-    };
-
-    const cancelGiveUp = () => {
-        setShowGiveUpConfirm(false);
-    };
-
     // Convert backend board to frontend format
     const convertBoard = (backendCells: string[][]): CellValue[][] => {
         return backendCells.map((row) =>
@@ -206,7 +188,6 @@ export function GamePage({
                     invalidMove={invalidMove}
                     onCellClick={handleCellClick}
                     onPass={handlePass}
-                    onGiveUp={handleGiveUp}
                     isPassingMove={isPassingMove}
                 />
 
@@ -222,49 +203,9 @@ export function GamePage({
                 )}
             </motion.div>
 
-            {/* Give up*/}
-            {showGiveUpConfirm && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="game-end-overlay"
-                    onClick={cancelGiveUp}
-                >
-                    <motion.div
-                        initial={{ scale: 0.8, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        className="game-end-modal"
-                        onClick={(e) => e.stopPropagation()}
-                        style={{ maxWidth: '400px' }}
-                    >
-                        <h2 style={{ marginBottom: '1rem', fontSize: '1.5rem', color: '#1f2937' }}>
-                            Give Up?
-                        </h2>
-                        <p style={{ marginBottom: '1.5rem', color: '#6b7280' }}>
-                            Are you sure you want to give up? This will end the game.
-                        </p>
-                        <div className="action-buttons">
-                            <button
-                                onClick={cancelGiveUp}
-                                className="action-button secondary"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={confirmGiveUp}
-                                className="action-button primary"
-                                style={{ background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)' }}
-                            >
-                                Give Up
-                            </button>
-                        </div>
-                    </motion.div>
-                </motion.div>
-            )}
-
             <EndGame
                 isOpen={showEndModal}
-                winner={forcedWinner || gameDto.winner}
+                winner={gameDto.winner}
                 blackPlayer={playerBlack}
                 whitePlayer={playerWhite}
                 blackScore={gameDto.scores.BLACK}
