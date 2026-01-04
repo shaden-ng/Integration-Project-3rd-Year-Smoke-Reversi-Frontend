@@ -29,7 +29,6 @@ export function useGame(gameId: string) {
     };
 }
 
-// Query hook for valid moves
 export function useValidMoves(gameId?: string, currentTurn?: DiscColor, isGameFinished?: boolean) {
     const { isLoading, isError, data: validMoves } = useQuery<ValidMovesTuple[], Error>({
         queryKey: ["validMoves", gameId, currentTurn],
@@ -49,7 +48,6 @@ export function useValidMoves(gameId?: string, currentTurn?: DiscColor, isGameFi
     };
 }
 
-// Mutation hook for creating a game
 export function useCreateGame() {
     const queryClient = useQueryClient();
 
@@ -69,7 +67,6 @@ export function useCreateGame() {
     };
 }
 
-// Mutation hook for making a move
 export function useMakeMove() {
     const queryClient = useQueryClient();
 
@@ -91,7 +88,6 @@ export function useMakeMove() {
     };
 }
 
-// Mutation hook for making an ai move
 export function useMakeAiMove() {
     const queryClient = useQueryClient();
 

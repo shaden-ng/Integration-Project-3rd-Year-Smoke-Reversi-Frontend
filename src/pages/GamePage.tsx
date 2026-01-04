@@ -33,7 +33,7 @@ export function GamePage({
     const isGameFinished = gameDto?.gameStatus !== 'IN_PROGRESS';
     const { validMoves } = useValidMoves(gameDto?.gameId, gameDto?.currentTurn, isGameFinished);
 
-    // Memoize gameDto properties to prevent unnecessary effect triggers
+    // Memoize gameDto properties
     const gameDtoState = useMemo(() => ({
         gameId: gameDto?.gameId,
         currentTurn: gameDto?.currentTurn,
@@ -90,7 +90,6 @@ export function GamePage({
 
     console.log(mode);
 
-    // Use props if provided, otherwise get from gameDto
     const playerBlack: Player = propPlayerBlack || {
         id: gameDto.blackPlayer.playerId,
         username: gameDto.blackPlayer.userName
