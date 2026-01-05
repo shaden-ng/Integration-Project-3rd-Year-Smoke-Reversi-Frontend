@@ -21,7 +21,6 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
             onLoad: 'check-sso',
             checkLoginIframe: false,
             pkceMethod: 'S256',
-            // redirectUri: 'http://localhost:5175/',
 
         }).then((authenticated) => {
             if (authenticated && keycloak.tokenParsed) {
@@ -34,7 +33,6 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
                              keycloak.tokenParsed.given_name ||
                              'Player',
                 };
-                console.log(keycloak.token);
                 setUser(authenticatedUser);
                 setIsLoading(false);
             } else {
